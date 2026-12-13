@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#040d42" />
+<meta name="description" content="Criador e engenheiro de prompts e códigos para Muse, ChatGPT, Gemini e outras IAs. Biblioteca ampla por assunto, com trava de rosto e identidade." />
+<title>Engenheiro de Prompts IA</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Engenheiro de Prompts IA" />
+<meta name="application-name" content="Engenheiro de Prompts IA" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#edf1f9; --panel:#ffffff; --panel2:#f4f7fd; --ink:#0a1430; --muted:#52617f;
+  --line:#d7e0f0; --accent:#0284c7; --accent-ink:#ffffff; --gold:#b45309; --gold-bg:#fef3c7;
+  --code-bg:#0a1430; --code-ink:#dbeafe; --ok:#15803d; --danger:#b91c1c;
+  --shadow:0 10px 30px rgba(10,20,60,.10); --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#050b24; --panel:#0b1738; --panel2:#0e1e46; --ink:#eaf2ff; --muted:#9db1d8;
+    --line:#1d3060; --accent:#22d3ee; --accent-ink:#04222e; --gold:#fbbf24; --gold-bg:#3a2c07;
+    --code-bg:#03081d; --code-ink:#cfe6ff; --ok:#4ade80; --danger:#f87171;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+img{max-width:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* ===== Layout: menu esquerdo + conteúdo ===== */
+.layout{display:flex;align-items:stretch;min-height:100dvh}
+.sidebar{width:292px;flex:0 0 292px;background:linear-gradient(180deg,#040d42 0%,#071360 55%,#0a1e7a 100%);
+  color:#eaf2ff;position:sticky;top:0;height:100dvh;overflow-y:auto;padding:18px 14px 28px;z-index:60;
+  scrollbar-width:thin;scrollbar-color:#2b4390 transparent}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 6px 16px;border-bottom:1px solid rgba(147,197,253,.25)}
+.brand img{width:52px;height:52px;aspect-ratio:1/1;object-fit:cover;border-radius:13px;flex:0 0 52px;
+  box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.brand .bname{font-weight:800;font-size:1.02rem;line-height:1.18;letter-spacing:.1px}
+.brand .bsub{font-size:.74rem;color:#a9c3f5;margin-top:3px;line-height:1.3}
+.navgroup{margin:18px 6px 7px;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.navbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;border:0;color:#dbeafe;
+  padding:10px 10px;border-radius:11px;font-weight:600;font-size:.93rem;line-height:1.25;min-height:44px}
+.navbtn svg{width:20px;height:20px;flex:0 0 20px;stroke:#93c5fd}
+.navbtn .count{margin-left:auto;font-size:.72rem;font-weight:800;background:rgba(125,211,252,.16);color:#bae6fd;
+  border-radius:999px;padding:2px 8px}
+.navbtn:hover{background:rgba(125,211,252,.13)}
+.navbtn.active{background:linear-gradient(90deg,rgba(34,211,238,.28),rgba(251,191,36,.18));color:#fff}
+.navbtn.active svg{stroke:#fbbf24}
+.navbtn.featured{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.10)}
+.sidefoot{margin:20px 6px 0;font-size:.76rem;line-height:1.5;color:#93aede}
+.overlay{display:none}
+.main{flex:1;min-width:0}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+  padding:10px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.menubtn{display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel)}
+.menubtn svg{width:22px;height:22px;stroke:var(--ink)}
+.topbrand{display:none;align-items:center;gap:9px;font-weight:800;font-size:.95rem;white-space:nowrap}
+.topbrand img{width:36px;height:36px;aspect-ratio:1/1;object-fit:cover;border-radius:9px}
+.searchwrap{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:0 8px 0 16px;min-height:46px;box-shadow:var(--shadow)}
+.searchwrap svg{width:19px;height:19px;stroke:var(--muted);flex:0 0 19px}
+.searchwrap input{flex:1;min-width:0;border:0;background:transparent;outline:none;min-height:44px;font-size:.98rem}
+.searchwrap input::placeholder{color:var(--muted)}
+.clearsearch{display:none;border:0;background:var(--panel2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.82rem}
+.content{max-width:1060px;margin:0 auto;padding:22px 18px 70px}
+
+/* ===== Hero / início ===== */
+.hero{background:linear-gradient(125deg,#040d42,#0a1e7a 58%,#075985);color:#eaf2ff;border-radius:22px;
+  padding:26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.35),transparent 68%)}
+.hero .hrow{display:flex;gap:16px;align-items:center;position:relative;z-index:1}
+.hero img.logo{width:64px;height:64px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;flex:0 0 64px;
+  box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.hero h1{margin:0;font-size:clamp(1.45rem,4.5vw,2.15rem);line-height:1.12;font-weight:800}
+.hero p{margin:12px 0 0;max-width:44rem;line-height:1.6;color:#c7dbff;position:relative;z-index:1}
+.hero .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.10);border:1px solid rgba(147,197,253,.35);border-radius:13px;padding:9px 14px}
+.stat b{display:block;font-size:1.15rem;color:#fff}
+.stat span{font-size:.74rem;color:#a9c3f5;font-weight:700}
+.quickrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;position:relative;z-index:1}
+.chipbtn{border:1px solid rgba(147,197,253,.5);background:rgba(255,255,255,.08);color:#eaf2ff;border-radius:999px;
+  padding:9px 15px;font-weight:700;font-size:.88rem;min-height:42px}
+.chipbtn:hover{background:rgba(34,211,238,.25)}
+.chipbtn.gold{border-color:#fbbf24;background:rgba(251,191,36,.16);color:#fde68a}
+
+/* ===== Seções e cards ===== */
+.viewhead{margin:4px 0 6px}
+.viewhead .kicker{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.78rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent)}
+.viewhead .kicker svg{width:18px;height:18px;stroke:var(--accent)}
+.viewhead h2{margin:7px 0 8px;font-size:clamp(1.5rem,4vw,2.05rem);line-height:1.15;font-weight:800}
+.viewhead p{margin:0;color:var(--muted);line-height:1.65;max-width:48rem}
+.alert{border-radius:15px;padding:15px 17px;margin:18px 0;line-height:1.6;font-size:.95rem}
+.alert.gold{background:var(--gold-bg);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.alert.info{background:var(--panel2);border:1px solid var(--line)}
+.alert b{font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.catcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:17px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px;min-height:118px}
+.catcard:hover{border-color:var(--accent)}
+.catcard .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0a1e7a,#075985)}
+.catcard .ic svg{width:22px;height:22px;stroke:#7dd3fc}
+.catcard b{font-size:1rem;line-height:1.3}
+.catcard span{color:var(--muted);font-size:.86rem;line-height:1.5}
+.catcard .n{margin-top:auto;font-size:.76rem;font-weight:800;color:var(--accent)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+  margin-top:15px;box-shadow:var(--shadow)}
+.item h3{margin:0;font-size:1.06rem;line-height:1.35;font-weight:800}
+.badges{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.badge{font-size:.72rem;font-weight:800;letter-spacing:.03em;border-radius:999px;padding:4px 10px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.badge.tipo{background:#0a1e7a;color:#bae6fd;border-color:#0a1e7a}
+.badge.ia{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.item .desc{margin:0 0 12px;color:var(--muted);line-height:1.6;font-size:.94rem}
+pre.code{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:13px;padding:15px;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.83rem;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto}
+pre.code.open{max-height:none}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);padding:10px 16px;font-weight:800;font-size:.9rem;min-height:44px}
+.btn svg{width:17px;height:17px;stroke:currentColor}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.goldbtn{background:var(--gold);border-color:var(--gold);color:#fff}
+@media (prefers-color-scheme:dark){.btn.goldbtn{color:#2a1c00}}
+.btn.faved{border-color:var(--gold);color:var(--gold)}
+.btn:active{transform:translateY(1px)}
+
+/* ===== Formulários dos criadores ===== */
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;
+  margin-top:17px;box-shadow:var(--shadow)}
+.tool h3{margin:0 0 5px;font-size:1.08rem;font-weight:800}
+.tool .sub{margin:0 0 15px;color:var(--muted);line-height:1.6;font-size:.93rem}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-weight:800;font-size:.86rem}
+.field .hint{font-size:.78rem;color:var(--muted);line-height:1.45}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--panel2);
+  border-radius:12px;padding:11px 13px;min-height:46px;width:100%}
+.field textarea{min-height:104px;resize:vertical;line-height:1.55}
+.field textarea.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.84rem}
+.togglechips{display:flex;flex-wrap:wrap;gap:8px}
+.tchip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:9px 14px;
+  font-weight:700;font-size:.87rem;min-height:42px}
+.tchip.on{background:#0a1e7a;color:#bae6fd;border-color:#0a1e7a}
+.output{margin-top:16px;display:none}
+.output.show{display:block}
+.output h4{margin:0 0 9px;font-size:.95rem;font-weight:800}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);
+  padding:30px 20px;text-align:center;color:var(--muted);line-height:1.65;margin-top:17px}
+.steps{margin:12px 0 0;padding-left:1.35rem;line-height:1.75}
+.steps li{margin:5px 0}
+.logoshow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logoshow img{width:72px;height:72px;aspect-ratio:1/1;object-fit:cover;border-radius:17px;box-shadow:var(--shadow)}
+.logoshow .sizes{display:flex;align-items:flex-end;gap:14px}
+.logoshow .sizes figure{margin:0;text-align:center;font-size:.72rem;color:var(--muted);font-weight:700}
+.logoshow .sizes img{box-shadow:none}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#0a1e7a;color:#fff;font-weight:800;padding:13px 20px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.4);
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:100;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footer{margin-top:34px;color:var(--muted);font-size:.85rem;line-height:1.65;text-align:center}
+@media (max-width:900px){
+  html,body{overflow-x:hidden}
+  .sidebar{display:none;position:fixed;left:0;top:0;bottom:0;max-width:86vw;
+    box-shadow:0 0 60px rgba(0,0,0,.5)}
+  .sidebar.open{display:block;animation:slideIn .24s ease}
+  @keyframes slideIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+  .topbar{flex-wrap:wrap}
+  .searchwrap{order:3;flex:1 1 100%}
+  .overlay{display:block;position:fixed;inset:0;background:rgba(2,6,26,.55);z-index:55;opacity:0;pointer-events:none;transition:opacity .26s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .menubtn{display:inline-flex}
+  .topbrand{display:flex}
+  .content{padding:16px 13px 64px}
+  .fgrid{grid-template-columns:1fr}
+  .hero{padding:21px 18px}
+  .hero img.logo{width:54px;height:54px;flex-basis:54px}
+  .searchwrap{padding-left:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Menu de assuntos">
+    <div class="brand">
+      <img src="icon-192.png" alt="Logo do Engenheiro de Prompts IA: cérebro de circuitos com símbolo de prompt" width="52" height="52" />
+      <div>
+        <div class="bname">Engenheiro de<br />Prompts IA</div>
+        <div class="bsub">Prompts e códigos para Muse, ChatGPT, Gemini e outras IAs</div>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <p class="sidefoot">Toque em um assunto: a explicação, os prompts e os códigos dele aparecem na hora, prontos para copiar e colar na IA que você quiser.</p>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="menubtn" id="menubtn" aria-label="Abrir menu de assuntos" aria-expanded="false"></button>
+      <div class="topbrand"><img src="icon-96.png" alt="" width="36" height="36" />Prompts IA</div>
+      <div class="searchwrap">
+        <span id="searchicon"></span>
+        <input id="search" type="search" placeholder="Buscar prompt ou código… ex.: rosto, treino, Python" aria-label="Buscar na biblioteca" />
+        <button class="clearsearch" id="clearsearch">Limpar</button>
+      </div>
+    </div>
+    <main class="content" id="content" tabindex="-1"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ============ Ícones (SVG próprios, traço) ============ */
+var ICONS={
+ home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+ shield:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4.5"/>',
+ wand:'<path d="M5 19 16.5 7.5"/><path d="M17 3l.7 2.3L20 6l-2.3.7L17 9l-.7-2.3L14 6l2.3-.7z"/><path d="M20.5 12l.4 1.4 1.4.4-1.4.4-.4 1.4-.4-1.4-1.4-.4 1.4-.4z"/><path d="M8.5 3l.4 1.4 1.4.4-1.4.4L8.5 6.6l-.4-1.4-1.4-.4 1.4-.4z"/>',
+ code:'<path d="M8 6 3 12l5 6"/><path d="M16 6l5 6-5 6"/><path d="M13.5 4l-3 16"/>',
+ bug:'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8V5M8.5 5.5 12 8l3.5-2.5M7 13H3.5M7 17.5H4M17 13h3.5M17 17.5h3M12 11v9"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/>',
+ image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5 21 7v10l-5-3.5"/>',
+ music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ pen:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+ book:'<path d="M5 4h13v16H5z"/><path d="M5 4v16M9 8h6M9 12h6"/>',
+ dumbbell:'<path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/>',
+ briefcase:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/>',
+ share:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.2 6.7M8.3 13.2l6.9 4.1"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ terminal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/>',
+ database:'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ zap:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
+ bot:'<rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M12 9V4M8.5 4h7"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="M9.5 17.5h5"/>',
+ star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+ download:'<path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20h16"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.5 16.5"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ check:'<path d="M4 12.5 9.5 18 20 6.5"/>',
+ eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>'
+};
+function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.zap)+'</svg>';}
+document.getElementById('menubtn').innerHTML=icon('menu');
+document.getElementById('searchicon').innerHTML=icon('search');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var toastTimer=null;
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);}
+function copyText(text,msg){
+  function done(){toast(msg||'Copiado! Agora cole na IA que você quiser.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){toast('Não consegui copiar automaticamente. Segure o texto e copie manualmente.');}
+    document.body.removeChild(ta);
+  }
+}
+function downloadText(name,text){
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+  toast('Arquivo baixado: '+name);
+}
+/* ============ Biblioteca de prompts e códigos ============ */
+function P(t,tipo,ia,desc,body){return{t:t,tipo:tipo,ia:ia,desc:desc,body:body};}
+var IAS=['Universal (todas as IAs)','Muse','ChatGPT','Gemini','Copilot','Grok','DeepSeek','Meta AI','Perplexity',
+ 'Midjourney','DALL·E / GPT Image','Flux / Stable Diffusion','Leonardo / Ideogram','Suno (música)','Runway / Kling / Veo (vídeo)'];
+var CATS=[
+{id:'rosto',group:'Destaque',icon:'shield',featured:true,title:'Trava de Rosto e Identidade',
+ short:'Proíba a IA de trocar o rosto da pessoa da sua foto.',
+ intro:'Estes são os prompts mais fortes para a IA NÃO trocar o rosto da pessoa da foto que você enviar. A regra de ouro: mande uma foto de referência nítida, de frente, bem iluminada, e cole o prompt junto com a foto, dizendo exatamente o que pode mudar (fundo, roupa, cenário) e o que é proibido mudar (rosto, traços, identidade). Em inglês a trava costuma funcionar ainda melhor nos geradores de imagem — por isso cada versão importante tem a versão em inglês pronta.',
+ alert:'<b>Verdade importante:</b> nenhum prompt no mundo garante 100% em todas as IAs, porque cada modelo interpreta a foto de um jeito. O que estes prompts fazem é a trava máxima possível por texto. Para travar ainda mais, use os recursos próprios de cada IA: no Midjourney, <b>--cref</b> com <b>--cw 100</b>; no Stable Diffusion/Flux, <b>InstantID, PuLID ou IP-Adapter FaceID</b>; no ChatGPT/Gemini, envie a foto e peça edição da foto enviada, não uma imagem nova do zero.',
+ tool:'facelock',
+ items:[
+ P('TRAVA MÁXIMA DE ROSTO — prompt mestre em português','Prompt','Universal (todas as IAs)',
+  'O principal. Cole junto com a foto da pessoa, em qualquer IA que edite ou gere imagem a partir de foto.',
+`REGRA ABSOLUTA DE IDENTIDADE — LEIA ANTES DE GERAR:
+
+A pessoa da foto enviada é uma pessoa REAL e específica. Você está PROIBIDO de trocar, redesenhar, reinterpretar ou "melhorar" o rosto dela.
+
+PRESERVE EXATAMENTE, sem nenhuma alteração:
+- O rosto inteiro: formato, largura, queixo, mandíbula e maçãs do rosto
+- Os olhos: formato, cor, distância entre eles, sobrancelhas e olhar
+- O nariz: formato, tamanho e largura
+- A boca: formato dos lábios, sorriso e dentes
+- A pele: tom exato, textura, marcas, pintas, cicatrizes e sinais
+- A idade aparente, o peso aparente e as proporções da cabeça
+- O cabelo: cor, textura, volume e linha da testa (salvo se eu pedir o contrário)
+- Barba/bigode, se houver: mesmo desenho e mesma densidade
+
+É PROIBIBIDO:
+- Gerar um rosto parecido, genérico ou de outra pessoa
+- Embelezar, afinar, rejuvenescer ou envelhecer o rosto
+- Mudar a etnia, o gênero ou qualquer traço de identidade
+- Suavizar a pele a ponto de apagar marcas e textura reais
+- Trocar a expressão por outra que mude os traços
+
+O QUE VOCÊ PODE MUDAR (somente isto): [DESCREVA AQUI: ex. o fundo para uma praia ao pôr do sol, a roupa para um terno preto, a iluminação para luz de cinema]
+
+Se houver conflito entre o meu pedido e a preservação do rosto, a preservação do rosto VENCE sempre. Antes de entregar, compare o resultado com a foto original: se o rosto não for reconhecível como a MESMA pessoa, refaça. A identidade da pessoa é mais importante que o estilo da imagem.`),
+ P('FACE LOCK MASTER — versão em inglês (a mais forte nos geradores)','Prompt','Midjourney · Flux · DALL·E / GPT Image · Leonardo',
+  'Geradores de imagem entendem inglês melhor. Use esta versão no Midjourney, Flux, Leonardo, Ideogram e similares, junto com a foto de referência.',
+`STRICT IDENTITY LOCK — DO NOT CHANGE THE FACE.
+
+The person in the reference photo is a real, specific individual. Their face is LOCKED. You must preserve their exact identity with 100% facial consistency: same face shape, same eyes (shape, color, spacing), same eyebrows, same nose, same lips and smile, same skin tone and texture, same moles, marks and scars, same apparent age, same hairline, same facial hair pattern.
+
+FORBIDDEN: do not redesign, beautify, slim, rejuvenate, age, or reinterpret the face. Do not generate a similar-looking stranger. Do not change ethnicity, gender, or any identity trait. No plastic skin, no face swap, no morphing, no blended identity.
+
+ONLY change what I explicitly ask here: [DESCRIBE THE CHANGE: e.g. background to a stadium at night, outfit to a black suit, cinematic lighting].
+
+Identity preservation overrides style, composition and creativity. The result must be instantly recognizable as the exact same person from the reference photo. Photorealistic, natural skin texture, sharp facial details, same person, identity preserved.`),
+ P('Só trocar o fundo — rosto intocado','Prompt','Universal (todas as IAs)',
+  'Para colocar a pessoa em outro lugar sem mexer nela. Troque o trecho entre colchetes pelo cenário que você quer.',
+`Edite a foto enviada trocando SOMENTE o fundo/cenário. A pessoa fica exatamente como está: mesmo rosto, mesma pose, mesma roupa, mesmo cabelo, mesma expressão, mesma luz sobre ela.
+
+Novo fundo: [ex.: estádio de futebol lotado à noite, luzes da arquibancada, clima de final de campeonato]
+
+Regras:
+1. Não redesenhe a pessoa. Recorte e preserve a pessoa original pixel a pixel, principalmente o rosto.
+2. Ajuste apenas a luz do ambiente ao redor para combinar com o novo fundo, sem alterar os traços do rosto.
+3. Mantenha as bordas do cabelo e do corpo naturais, sem recorte artificial.
+4. Proporção e tamanho da pessoa no quadro: iguais aos da foto original.`),
+ P('Só trocar a roupa — rosto e corpo intocados','Prompt','Universal (todas as IAs)',
+  'Troca o figurino mantendo rosto, cabelo, pose e cenário. Ideal para testar uniformes, ternos e fantasias.',
+`Edite a foto enviada trocando SOMENTE a roupa da pessoa. Preserve sem nenhuma alteração: o rosto (traços, expressão, pele, idade), o cabelo, a pose, as mãos, o corpo e o cenário.
+
+Nova roupa: [ex.: terno preto slim, camisa branca, gravata azul, sapato social preto]
+
+Regras:
+1. A roupa nova deve vestir o corpo da foto com caimento realista, dobras naturais e a mesma iluminação da cena.
+2. Não afine nem engorde a pessoa. Não mude a postura.
+3. Se a roupa cobrir parte do pescoço ou dos braços, mantenha o tom de pele exato nas partes visíveis.
+4. O rosto é intocável: qualquer mudança no rosto invalida o resultado.`),
+ P('Mesma pessoa em outra pose/cena (personagem consistente)','Prompt','Universal (todas as IAs)',
+  'Para criar novas fotos da mesma pessoa em situações diferentes, mantendo a identidade em todas.',
+`Use a foto enviada como referência de identidade. Gere uma NOVA imagem da MESMA pessoa, com o rosto idêntico ao da referência: mesmos traços, mesma idade, mesmo tom e textura de pele, mesmo cabelo.
+
+Nova cena: [ex.: a pessoa treinando musculação em uma academia moderna, segurando halteres, foto esportiva profissional]
+
+Regras de consistência:
+1. É a mesma pessoa em todas as imagens geradas nesta conversa. Nunca troque o rosto entre uma geração e outra.
+2. Mantenha características fixas: [liste 3 a 5 traços marcantes, ex.: barba curta escura, sobrancelhas grossas, pinta na bochecha esquerda, cabelo preto ondulado].
+3. Fotografia realista, lente 85mm, luz natural, pele com textura real (sem efeito plástico).
+4. Se a IA tiver recurso de "personagem/referência", use a foto enviada como referência de rosto com força máxima.`),
+ P('Vídeo mantendo o rosto (image-to-video)','Prompt','Runway / Kling / Veo (vídeo)',
+  'Para animar a foto ou gerar vídeo da pessoa sem o rosto derreter ou virar outra pessoa.',
+`Animate the person from the reference image. STRICT FACE LOCK: the face must remain identical in every single frame — same identity, same facial features, same skin tone, no morphing, no face drift, no identity change over time.
+
+Motion: [describe: e.g. the person smiles slowly, nods once and raises a thumb; camera slowly pushes in]
+
+Rules:
+- Subtle, natural facial movement only. No exaggerated expressions that distort the features.
+- Keep head proportions and hairline stable in all frames.
+- Photorealistic, natural skin texture, consistent lighting.
+- If the face starts to change, reduce motion intensity and prioritize identity over movement.`),
+ P('Restaurar foto antiga SEM mudar o rosto','Prompt','Universal (todas as IAs)',
+  'Melhora qualidade, tira borrão e ruído de foto antiga ou de celular, sem transformar a pessoa em outra.',
+`Restaure e melhore a qualidade desta foto SEM alterar a identidade de ninguém.
+
+Permitido: aumentar a nitidez, remover ruído e borrão, corrigir luz e cores, recuperar detalhes de cabelo e roupa, ampliar a resolução.
+
+Proibido: redesenhar rostos, embelezar, afinar, rejuvenescer, trocar traços, apagar pintas/marcas, mudar a expressão, inventar detalhes no rosto que não existem na foto.
+
+Cada pessoa deve continuar sendo exatamente ela mesma, só que em uma foto mais limpa e nítida. Se um detalhe do rosto estiver ilegível na foto original, mantenha-o suave em vez de inventar um traço novo.`),
+ P('Prompt negativo anti-troca-de-rosto (Stable Diffusion / Flux / Leonardo)','Negativo','Flux / Stable Diffusion · Leonardo',
+  'Cole no campo "Negative Prompt" dessas ferramentas, junto com o prompt positivo de trava.',
+`different person, changed face, face swap, morphed face, blended identity, generic face, beautified face, plastic skin, airbrushed skin, deformed face, distorted features, asymmetric eyes, crossed eyes, extra teeth, changed ethnicity, changed age, younger, older, slim face, fat face, blurry face, low quality face, cartoon face, doll face, uncanny valley`),
+ P('Parâmetros Midjourney para travar o personagem','Parâmetros','Midjourney',
+  'No Midjourney, a trava de verdade é o --cref (character reference). Troque o link pelo link da foto da pessoa.',
+`[descreva a cena em inglês] --cref [URL_DA_FOTO_DA_PESSOA] --cw 100 --style raw --ar 4:5 --v 6.1
+
+Como funciona:
+• --cref = usa a foto como referência do PERSONAGEM (rosto, cabelo, roupa).
+• --cw 100 = força máxima da referência (0 a 100). Use 100 para travar o rosto; valores menores soltam a roupa/cabelo, mas também enfraquecem o rosto.
+• Para manter só o rosto e trocar a roupa, combine --cw 100 com a descrição detalhada da roupa nova.
+• --sref é referência de ESTILO, não de rosto. Não confunda os dois.`),
+ P('Configuração Stable Diffusion / Flux: InstantID, PuLID e IP-Adapter','Código / Configuração','Flux / Stable Diffusion',
+  'Quem usa SD/Flux local ou no ComfyUI: estes são os nós e valores reais para travar identidade.',
+`TRAVA DE IDENTIDADE NO COMFYUI / STABLE DIFFUSION / FLUX
+
+Opção 1 — InstantID (SDXL): nós InstantIDModelLoader + InstantIDFaceAnalysis + ApplyInstantID
+  • weight: 0.8 a 1.0 (comece em 0.85)
+  • start_at: 0.0 | end_at: 1.0
+  • Use foto de referência frontal, rosto grande e nítido.
+
+Opção 2 — PuLID (Flux): nó ApplyPulidFlux
+  • weight: 0.9 a 1.1 | start_at: 0.0 | end_at: 1.0
+  • method: fidelity (prioriza fidelidade do rosto)
+
+Opção 3 — IP-Adapter FaceID (SDXL/Flux)
+  • weight: 0.85 a 1.0 | weight_type: strong style transfer NÃO; use "linear"
+  • Combine com ControlNet OpenPose/Depth para travar a pose sem deformar o rosto.
+
+Regras práticas:
+• Denoise baixo (0.35–0.55) em img2img preserva muito mais o rosto que gerar do zero.
+• Foto de referência: rosto ocupando boa parte do quadro, sem óculos escuros, sem sombra dura.
+• Se o rosto sair "parecido mas não é ele", suba o weight e baixe o CFG para 3.5–5 (Flux) / 5–7 (SDXL).`),
+ P('Checklist da foto de referência perfeita','Guia','Universal (todas as IAs)',
+  'A qualidade da trava começa na foto que você manda. Confira antes de enviar.',
+`ANTES DE MANDAR A FOTO, CONFIRA:
+[ ] Rosto de frente ou levemente de lado (no máximo 30 graus)
+[ ] Boa luz no rosto, sem sombra dura cobrindo metade dele
+[ ] Foto nítida, sem borrão e sem filtro de embelezamento
+[ ] Rosto grande no quadro (não uma foto de corpo inteiro de longe)
+[ ] Sem óculos escuros, boné ou cabelo cobrindo os olhos
+[ ] Expressão natural (sorriso leve funciona bem)
+[ ] Se a IA aceitar várias referências, mande 2 a 4 fotos da mesma pessoa em ângulos levemente diferentes
+[ ] Cole o prompt de trava JUNTO com a foto, na mesma mensagem
+
+Se o resultado trocar o rosto: responda "O rosto mudou. Refaça mantendo EXATAMENTE o rosto da foto de referência, sem redesenhar nenhum traço." e gere de novo.`)
+]},
+{id:'imagem',group:'Criar mídia',icon:'image',title:'Imagem — Gerar do Zero',
+ short:'Prompts profissionais de imagem para qualquer gerador.',
+ intro:'Imagem boa nasce de prompt com estrutura: assunto + ação + cenário + luz + estilo + câmera + qualidade. Aqui estão os modelos que os profissionais usam, do retrato fotorrealista ao pôster, logo e capa. Em geradores como Midjourney e Flux, prefira as versões em inglês.',
+ items:[
+ P('Fórmula universal de imagem fotorrealista','Prompt','Universal (todas as IAs)',
+  'Preencha os colchetes. Funciona em ChatGPT, Gemini, DALL·E, Flux, Leonardo e Ideogram.',
+`Fotografia fotorrealista de [ASSUNTO: quem/o quê, idade, características], [AÇÃO/POSE], em [CENÁRIO detalhado], [HORÁRIO e LUZ: ex. fim de tarde, luz dourada lateral], [ROUPA/DETALHES], expressão [natural/confiante], lente 85mm, profundidade de campo rasa, fundo desfocado, pele com textura real, cores naturais, altíssima qualidade, 8K, proporção [4:5 retrato / 16:9 paisagem / 1:1 quadrado]. Sem texto, sem marca d'água, sem deformações nas mãos.`),
+ P('Retrato profissional estilo ensaio','Prompt','Universal (todas as IAs)',
+  'Foto de perfil, LinkedIn, divulgação profissional.',
+`Retrato profissional de [homem/mulher, idade, características], vestindo [roupa], fundo de estúdio [cinza escuro/desfocado de escritório], iluminação suave de softbox a 45 graus, olhar direto para a câmera, sorriso leve e confiante, lente 85mm f/1.8, nitidez extrema nos olhos, pele natural sem retoque exagerado, fotografia corporativa premium, proporção 4:5.`),
+ P('Midjourney — estrutura profissional com parâmetros','Parâmetros','Midjourney',
+  'O Midjourney responde melhor em inglês e com os parâmetros no fim.',
+`[subject and action in English], [environment], [lighting: golden hour / cinematic rim light], photorealistic, shot on Canon EOS R5, 85mm lens, ultra detailed skin texture --ar 4:5 --v 6.1 --style raw --q 2
+
+Parâmetros que importam:
+• --ar = proporção (4:5 retrato, 16:9 tela, 9:16 stories, 1:1 quadrado)
+• --style raw = menos "embelezamento" automático, mais foto real
+• --chaos 0–20 = variação entre resultados (0 = previsível)
+• --cref + --cw 100 = travar personagem/rosto (ver menu Trava de Rosto)
+• --sref = copiar o ESTILO de uma imagem de referência`),
+ P('Logo profissional','Prompt','Ideogram · DALL·E / GPT Image · Leonardo',
+  'Logo boa é simples e legível pequena. Ideogram é o melhor para texto dentro da logo.',
+`Logo minimalista e profissional para [NOME DA MARCA], ramo de [RAMO]. Símbolo central: [ex. um raio dentro de um escudo / letra E geométrica]. Estilo flat vector, traços grossos e limpos, apenas 2 cores: [cor 1] e [cor 2] sobre fundo [branco/transparente/preto]. Sem degradê, sem sombra, sem detalhes finos. Legível em tamanho pequeno de ícone de celular. Nome da marca em fonte moderna e forte abaixo do símbolo, grafia exata: "[NOME]".`),
+ P('Capa de vídeo / thumbnail que chama clique','Prompt','Universal (todas as IAs)',
+  'Para YouTube e redes: rosto grande, contraste alto, poucos elementos.',
+`Thumbnail de YouTube impactante, proporção 16:9: [PESSOA/PERSONAGEM] em primeiro plano ocupando metade do quadro, expressão exagerada de [surpresa/empolgação], segurando/apontando para [OBJETO DO VÍDEO], fundo [cenário] com cores vibrantes e contraste alto, iluminação dramática, contorno de luz ao redor do personagem, espaço livre no lado [esquerdo/direito] para o título. Sem texto na imagem. Estilo fotografia realista, cores saturadas.`),
+ P('Arte anime / cartoon vibrante','Prompt','Universal (todas as IAs)',
+  'Estilo anime com contorno forte e cores saturadas.',
+`Ilustração anime vibrante de [PERSONAGEM e ação], contornos pretos grossos e definidos, cel shading mínimo, cores saturadas, expressões faciais exageradas e divertidas, perspectiva dinâmica e levemente distorcida, fundo [cenário] detalhado, estilo anime moderno de alta qualidade, proporção [16:9 / 4:5]. Sem texto.`),
+ P('Produto para anúncio (foto comercial)','Prompt','Universal (todas as IAs)',
+  'Foto de produto estilo publicidade, fundo limpo.',
+`Fotografia comercial de produto: [PRODUTO] centralizado sobre [superfície: mármore/pedra/madeira], fundo [cor] desfocado, luz suave de estúdio com reflexo controlado, gotas de água/detalhes que valorizam o produto, sombra natural, cores ricas, altíssima nitidez, estilo publicidade premium, proporção 4:5. Sem mãos, sem texto, sem marca d'água.`)
+]},
+{id:'foto',group:'Criar mídia',icon:'camera',title:'Edição de Foto',
+ short:'Editar, restaurar, remover objetos e melhorar fotos.',
+ intro:'Editar foto com IA funciona melhor com instrução cirúrgica: diga o que muda, o que não muda e o nível de realismo. Combine sempre com a Trava de Rosto quando houver pessoa na foto.',
+ items:[
+ P('Remover pessoas/objetos do fundo','Prompt','Universal (todas as IAs)',
+  'Limpa a foto mantendo a pessoa principal intacta.',
+`Edite esta foto removendo [as pessoas ao fundo / o objeto X / fios e placas]. Reconstrua o fundo de forma natural e coerente com o cenário, mantendo luz, cores e perspectiva originais. NÃO altere a pessoa principal: mesmo rosto, mesma roupa, mesma pose. Resultado fotorrealista, sem borrões nem remendos visíveis.`),
+ P('Mudar horário/clima da foto','Prompt','Universal (todas as IAs)',
+  'Transforma dia em pôr do sol, noite, chuva etc., sem mexer nas pessoas.',
+`Mantenha a foto exatamente igual em composição, pessoas e objetos. Altere apenas a atmosfera para: [pôr do sol dourado / noite com luzes da cidade / dia nublado suave / chuva leve com reflexos]. Ajuste luz, sombras e cores de forma realista e coerente. Os rostos e traços das pessoas são intocáveis.`),
+ P('Transformar foto em desenho/pintura mantendo o rosto','Prompt','Universal (todas as IAs)',
+  'Estiliza sem perder a identidade — o erro mais comum é a IA trocar o rosto ao estilizar.',
+`Transforme esta foto em [desenho a lápis / pintura a óleo / arte anime / cartoon 3D], mantendo a pessoa reconhecível: mesmos traços do rosto, mesmo cabelo, mesma expressão e mesma pose da foto original. Aplique o estilo na técnica e nas cores, NÃO redesenhe o rosto. Proporção e enquadramento iguais aos da foto enviada.`),
+ P('Ampliar e melhorar qualidade (upscale)','Prompt','Universal (todas as IAs)',
+  'Para foto pequena, pixelada ou de celular antigo.',
+`Melhore esta imagem: aumente a resolução, recupere nitidez e detalhes reais de cabelo, pele e tecido, remova ruído e compressão, corrija cores e exposição. Não invente detalhes novos, não mude rostos, não embeleze ninguém. O resultado deve parecer a mesma foto, só que em alta qualidade.`),
+ P('Foto de perfil profissional a partir de selfie','Prompt','Universal (todas as IAs)',
+  'Transforma selfie comum em foto profissional — com trava de identidade.',
+`A partir da selfie enviada, crie uma foto de perfil profissional da MESMA pessoa, com o rosto idêntico (traços, idade, pele, cabelo — nada de embelezar ou trocar o rosto). Roupa: [camisa social escura / jaleco / uniforme]. Fundo: [escritório moderno desfocado / fundo neutro de estúdio]. Luz suave profissional, enquadramento do peito para cima, olhar para a câmera, proporção 4:5, fotorrealista.`),
+ P('Juntar duas fotos (montagem realista)','Prompt','Universal (todas as IAs)',
+  'Coloca a pessoa de uma foto no cenário de outra.',
+`Combine as duas fotos enviadas: coloque a pessoa da Foto 1 no cenário da Foto 2. Preserve o rosto e o corpo da pessoa exatamente como na Foto 1 (identidade intocável). Ajuste tamanho, perspectiva, luz, sombra de contato e cores para a montagem parecer uma foto única e real. Bordas do cabelo naturais, sem recorte artificial.`)
+]},
+{id:'video',group:'Criar mídia',icon:'video',title:'Vídeo com IA',
+ short:'Prompts de vídeo: cena, câmera, movimento e duração.',
+ intro:'Vídeo com IA (Veo, Runway, Kling, Sora, Pika) pede quatro coisas: o que acontece, como a câmera se move, o clima/luz e o que não pode acontecer. Movimento de câmera descrito com nome técnico melhora muito o resultado.',
+ items:[
+ P('Fórmula universal de vídeo','Prompt','Runway / Kling / Veo (vídeo)',
+  'Preencha os colchetes. Em inglês costuma funcionar melhor; a estrutura é a mesma.',
+`[Cena: quem faz o quê, onde], câmera [movimento: travelling lento para frente / panorâmica da esquerda para a direita / drone subindo / câmera fixa], [luz e clima: pôr do sol, neblina, luz de cinema], estilo [fotorrealista / anime / comercial], movimento natural e fluido, sem cortes, duração [5–10] segundos, proporção [16:9 / 9:16]. Sem texto, sem marca d'água, sem deformação de mãos e rostos.`),
+ P('Movimentos de câmera — vocabulário que a IA entende','Guia','Runway / Kling / Veo (vídeo)',
+  'Copie o termo certo para o efeito que você quer.',
+`MOVIMENTOS DE CÂMERA (use o termo em inglês no prompt):
+• slow dolly in = câmera avança devagar em direção ao assunto
+• dolly out / pull back = câmera recua revelando o cenário
+• pan left / pan right = gira a câmera para o lado, sem sair do lugar
+• tilt up / tilt down = gira para cima / para baixo
+• tracking shot = câmera acompanha o personagem andando
+• aerial drone shot = vista de drone subindo/afastando
+• orbit shot = câmera gira ao redor do assunto
+• handheld = câmera na mão, leve tremor realista
+• static shot, locked-off camera = câmera totalmente parada
+• slow motion, 120fps look = câmera lenta
+• whip pan = giro rápido com borrão (transição)`),
+ P('Clipe musical cinematográfico','Prompt','Runway / Kling / Veo (vídeo)',
+  'Cena épica para clipe. Troque personagem e cenário.',
+`Cinematic music video scene: [personagem] em [cenário épico: montanha com tempestade / cidade futurista à noite / campo de batalha com chamas], câmera em travelling lento e depois órbita ao redor do personagem, raios e partículas no ar, luz dramática de contraste alto, cores saturadas, visual de filme blockbuster, 16:9, movimento fluido e grandioso. Sem texto, sem legendas.`),
+ P('Vídeo de produto / anúncio curto','Prompt','Runway / Kling / Veo (vídeo)',
+  'Para reels e anúncios de 5–10 segundos.',
+`Vídeo comercial de [PRODUTO] girando lentamente sobre [superfície], câmera em órbita suave com aproximação final no detalhe principal, fundo [cor] limpo, luz de estúdio premium, reflexos controlados, gotas/partículas sutis, visual de publicidade de TV, 9:16, sem texto, sem mãos deformadas.`),
+ P('Animar foto antiga / dar vida a retrato','Prompt','Runway / Kling / Veo (vídeo)',
+  'Movimento sutil e respeitoso, sem trocar o rosto.',
+`Anime esta foto com movimento sutil e natural: [a pessoa pisca, sorri levemente e acena / o cabelo balança com vento leve / nuvens se movem ao fundo]. Trava de identidade total: o rosto permanece idêntico em todos os quadros, sem derreter, sem virar outra pessoa. Câmera fixa ou avanço lentíssimo. Fotorrealista, sem texto.`)
+]},
+{id:'musica',group:'Criar mídia',icon:'music',title:'Música e Áudio',
+ short:'Suno e afins: estilo, letra, estrutura e voz.',
+ intro:'No Suno e similares, o segredo é separar: campo de estilo (gênero, instrumentos, voz, clima) e campo de letra com a estrutura marcada [Verse], [Chorus] etc. Aqui vão os modelos prontos, do metal pesado ao sertanejo.',
+ items:[
+ P('Estilo Suno — metalcore / deathcore pesado','Prompt','Suno (música)',
+  'Cole no campo "Style of Music". Ajuste o subgênero ao seu gosto.',
+`heavy metalcore, deathcore breakdowns, downtuned 8-string guitars, blast beats, double bass drums, aggressive screamed vocals mixed with melodic clean chorus, dark atmosphere, orchestral hits, cinematic intro, powerful production, 140 BPM`),
+ P('Estilo Suno — sertanejo modão / sofrência','Prompt','Suno (música)',
+  'Viola, acordeom e voz sofrida, estilo modão.',
+`sertanejo modão, sofrência, viola caipira, acordeom, violão de aço, voz masculina grave e emocionada, andamento lento, clima de bar e saudade, produção brasileira anos 90, refrão marcante para cantar junto`),
+ P('Estrutura de letra completa (modelo)','Prompt','Suno (música)',
+  'Cole no campo de letra e troque os versos. As marcações controlam a estrutura da música.',
+`[Intro instrumental]
+[Verse 1]
+[verso 1 — conte o começo da história]
+[Pre-Chorus]
+[verso de subida, tensão crescendo]
+[Chorus]
+[refrão forte e repetível — a frase principal da música]
+[Verse 2]
+[verso 2 — desenvolve a história]
+[Chorus]
+[refrão de novo]
+[Bridge]
+[parte diferente, mais calma ou mais pesada]
+[Final Chorus]
+[refrão final, maior e mais emocionante]
+[Outro]
+[fechamento curto]`),
+ P('Pedir letra completa para a IA escrever','Prompt','Universal (todas as IAs)',
+  'Use no Muse, ChatGPT ou Gemini antes de ir ao Suno.',
+`Aja como compositor profissional de [GÊNERO]. Escreva a letra completa de uma música sobre [TEMA/HISTÓRIA], em português, com estrutura marcada para o Suno: [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Chorus], [Bridge], [Final Chorus], [Outro].
+Regras: refrão curto, forte e fácil de cantar junto; rimas naturais, sem forçar; imagens concretas em vez de frases genéricas; cada verso com no máximo 8 sílabas por linha para caber na melodia. No final, sugira 3 títulos e o texto do campo de estilo do Suno (em inglês).`),
+ P('Narração / locução profissional','Prompt','Universal (todas as IAs)',
+  'Para gerar texto de locução e depois narrar com IA de voz.',
+`Escreva um roteiro de narração de [30 segundos / 1 minuto] sobre [TEMA], tom [épico / acolhedor / comercial], frases curtas e ritmadas para locução, com marcações de pausa [pausa] e ênfase em MAIÚSCULAS nas palavras-chave. Público: [quem vai ouvir]. Termine com uma chamada para ação clara: [ação desejada].`)
+]},
+{id:'texto',group:'Texto e conhecimento',icon:'pen',title:'Texto e Escrita',
+ short:'Redação, resumo, correção, tradução e roteiros.',
+ intro:'Para texto, a IA rende mais quando você define: papel, público, objetivo, tom, tamanho e formato. Estes modelos já vêm com tudo isso embutido — é só trocar os colchetes.',
+ items:[
+ P('Escrever texto profissional completo','Prompt','Universal (todas as IAs)',
+  'Artigo, carta, e-mail formal, apresentação — troque os campos.',
+`Aja como [redator profissional / especialista em X]. Escreva um [tipo de texto] sobre [TEMA] para [PÚBLICO], com o objetivo de [informar / convencer / vender / emocionar].
+Tom: [profissional e direto / acolhedor / formal]. Tamanho: cerca de [300/600/1000] palavras.
+Estrutura: título forte, abertura que prende nos 2 primeiros parágrafos, desenvolvimento com subtítulos, conclusão com chamada para ação.
+Regras: frases claras, sem enrolação, sem repetir ideias, português brasileiro correto. Se faltar alguma informação importante, pergunte antes de escrever.`),
+ P('Resumir qualquer texto/documento','Prompt','Universal (todas as IAs)',
+  'Resumo fiel, sem inventar nada que não esteja no original.',
+`Resuma o texto abaixo em português, de forma fiel: não invente informações e não dê sua opinião.
+Entregue nesta ordem:
+1. Resumo em até 5 linhas (a ideia central).
+2. Os 5 pontos mais importantes, em tópicos curtos.
+3. Números, datas e nomes citados (se houver), exatamente como estão no texto.
+4. Uma frase: "O que isso significa na prática".
+Texto: [COLE O TEXTO AQUI]`),
+ P('Corrigir e melhorar meu texto sem mudar minha voz','Prompt','Universal (todas as IAs)',
+  'Revisão gramatical e de clareza mantendo o seu jeito de escrever.',
+`Revise o texto abaixo: corrija ortografia, gramática e pontuação, e melhore a clareza das frases confusas. Mantenha meu tom, minhas ideias e meu jeito de escrever — não transforme em texto de robô nem mude o sentido.
+Entregue: (1) o texto corrigido completo; (2) lista curta do que foi corrigido e por quê.
+Texto: [COLE SEU TEXTO]`),
+ P('Traduzir com naturalidade (não ao pé da letra)','Prompt','Universal (todas as IAs)',
+  'Tradução que soa como se tivesse sido escrita no outro idioma.',
+`Traduza o texto abaixo de [idioma] para [idioma], com naturalidade de falante nativo: adapte expressões e gírias para equivalentes reais, mantendo o tom [formal/informal] e o sentido exato. Nomes próprios e termos técnicos ficam como estão. Se alguma frase tiver duplo sentido, traduza da forma mais provável e avise em uma nota curta no final.
+Texto: [COLE O TEXTO]`),
+ P('Roteiro de vídeo / aula / apresentação','Prompt','Universal (todas as IAs)',
+  'Roteiro com tempo, fala e cena, pronto para gravar.',
+`Crie um roteiro completo de [vídeo/aula] sobre [TEMA], duração de [X minutos], para [PÚBLICO].
+Formato em tabela: Tempo | O que aparece na tela | O que eu falo (texto exato).
+Comece com um gancho forte nos primeiros 10 segundos, divida em blocos curtos, inclua 1 exemplo prático no meio e termine com resumo + chamada para ação. Linguagem simples e direta, como conversa.`),
+ P('E-mail / mensagem difícil (cobrança, reclamação, pedido)','Prompt','Universal (todas as IAs)',
+  'Firme e educado ao mesmo tempo, sem parecer briga.',
+`Escreva uma mensagem [de e-mail/WhatsApp] para [QUEM], sobre [SITUAÇÃO]. Objetivo: [resolver o problema / cobrar retorno / pedir algo].
+Tom: firme, educado e profissional, sem agressividade e sem rodeios. Estrutura: saudação curta, fato objetivo, o que eu preciso, prazo claro, agradecimento. Máximo de [120] palavras. Me entregue 2 versões: uma mais suave e uma mais firme.`)
+]},
+{id:'estudo',group:'Texto e conhecimento',icon:'book',title:'Estudo e Aprendizado',
+ short:'Aprender qualquer assunto, prova, concurso e idiomas.',
+ intro:'A IA é um professor particular infinito — se você pedir do jeito certo: explicação no seu nível, exemplos, perguntas para testar e correção. Estes prompts transformam qualquer IA em tutor.',
+ items:[
+ P('Professor particular de qualquer assunto','Prompt','Universal (todas as IAs)',
+  'Aprenda do zero, no seu ritmo, com teste no final.',
+`Aja como um professor excelente e paciente. Quero aprender [ASSUNTO] do zero. Meu nível atual: [iniciante/intermediário].
+Método: explique um conceito por vez, com linguagem simples e um exemplo da vida real; depois me faça 1 pergunta para testar se entendi; só avance quando eu acertar. Se eu errar, explique de outro jeito, sem me dar a resposta de bandeja. Comece pelo conceito mais importante e me mostre o mapa do que vamos estudar.`),
+ P('Plano de estudos completo','Prompt','Universal (todas as IAs)',
+  'Cronograma realista até a data da prova/objetivo.',
+`Monte um plano de estudos de [ASSUNTO/CONCURSO] para eu atingir [OBJETIVO] até [DATA]. Tenho [X horas por dia, Y dias por semana] e meu nível é [nível].
+Entregue: cronograma semana a semana em tabela, o que estudar em cada dia, tempo de revisão espaçada, simulados e como medir meu progresso. Priorize o que mais cai/mais importa e seja realista com o tempo que eu tenho.`),
+ P('Explicar como se eu tivesse 12 anos (e depois no nível técnico)','Prompt','Universal (todas as IAs)',
+  'Entenda o conceito difícil em duas camadas.',
+`Explique [CONCEITO DIFÍCIL] em duas partes:
+1. Como se eu tivesse 12 anos: analogia simples da vida real, sem termos técnicos.
+2. No nível técnico: definição precisa, como funciona por dentro, e onde isso é usado na prática.
+Termine com 3 perguntas rápidas para eu testar se entendi, com as respostas escondidas no final.`),
+ P('Criar questões de prova com gabarito comentado','Prompt','Universal (todas as IAs)',
+  'Treine com questões no estilo da sua prova.',
+`Crie [10] questões de múltipla escolha sobre [TEMA], nível [fácil/médio/difícil], estilo [ENEM/concurso/faculdade]. Cada questão com 5 alternativas (A–E), apenas uma correta, e distratores plausíveis.
+Entregue primeiro só as questões (sem gabarito). Quando eu responder, corrija uma por uma explicando por que a certa é certa e por que as outras estão erradas.`),
+ P('Aprender idioma conversando','Prompt','Universal (todas as IAs)',
+  'Conversação guiada com correção gentil.',
+`Vamos praticar [IDIOMA]. Você é meu parceiro de conversação e professor. Converse comigo sobre [TEMA] usando frases do meu nível [iniciante/intermediário]. A cada resposta minha: (1) corrija meus erros de forma curta, mostrando a frase certa; (2) continue a conversa com uma pergunta. Ensine 3 palavras novas por rodada, com exemplo de uso. Comece me cumprimentando no idioma.`)
+]},
+{id:'treino',group:'Texto e conhecimento',icon:'dumbbell',title:'Treino, Saúde e Nutrição',
+ short:'Musculação, Pilates, funcional e alimentação com base científica.',
+ intro:'Prompts para prescrever e estudar exercício com rigor técnico: biomecânica, fisiologia, periodização e nutrição. Peça sempre as fontes — e lembre: IA ajuda a planejar e estudar, mas não substitui avaliação presencial de profissional de saúde.',
+ items:[
+ P('Montar treino de musculação completo','Prompt','Universal (todas as IAs)',
+  'Treino estruturado por objetivo, nível e equipamentos.',
+`Aja como profissional de Educação Física especialista em treinamento resistido. Monte um treino de musculação para: [sexo, idade, peso, altura], objetivo [hipertrofia/força/emagrecimento], nível [iniciante/intermediário/avançado], [X dias por semana], equipamentos disponíveis: [academia completa / halteres em casa].
+Entregue em tabela: exercício, séries, repetições, descanso, RPE/RIR alvo e observação técnica. Inclua: aquecimento, progressão de carga semana a semana, e o porquê da escolha de cada exercício (músculo-alvo e função). Cite as referências científicas que sustentam a prescrição.`),
+ P('Explicar exercício: biomecânica e execução perfeita','Prompt','Universal (todas as IAs)',
+  'Anatomia, músculos, erros comuns e correções de qualquer exercício.',
+`Explique o exercício [NOME] com rigor técnico:
+1. Músculos primários, secundários e estabilizadores (com a ação articular de cada um).
+2. Execução passo a passo: posição inicial, fase concêntrica, fase excêntrica, respiração e ritmo.
+3. Os 5 erros mais comuns e como corrigir cada um.
+4. Variações mais fáceis e mais difíceis, e quando usar cada uma.
+5. Cuidados e contraindicações (coluna, ombro, joelho).
+Baseie-se em biomecânica e cinesiologia, com referências.`),
+ P('Aula de Pilates / funcional pronta','Prompt','Universal (todas as IAs)',
+  'Plano de aula com tempos, comandos e adaptações.',
+`Monte um plano de aula de [Pilates solo / Pilates aparelhos / treinamento funcional] de [50 minutos] para [perfil da turma: idade, nível, limitações].
+Estrutura: aquecimento, bloco principal, volta à calma — com tempo de cada exercício, séries/repetições, comando verbal que eu devo falar, objetivo de cada exercício e adaptação para quem tem [dor lombar / joelho sensível / iniciante]. Foco da aula: [core / mobilidade / força / equilíbrio].`),
+ P('Plano alimentar / cálculo de macros','Prompt','Universal (todas as IAs)',
+  'Estimativa de calorias e macros com cardápio prático.',
+`Aja como nutricionista esportivo. Calcule para [sexo, idade, peso, altura, nível de atividade] com objetivo de [perder gordura / ganhar massa / manter]:
+1. Taxa metabólica basal e gasto calórico total (mostre a fórmula usada).
+2. Calorias-alvo e divisão de macros (proteína, carboidrato, gordura) em gramas.
+3. Cardápio de 1 dia com alimentos comuns e baratos no Brasil, quantidades em gramas/medidas caseiras, batendo os macros.
+4. Lista de compras da semana.
+Avise o que deve ser ajustado com acompanhamento profissional presencial.`),
+ P('Estudo científico resumido com fontes','Prompt','Universal (todas as IAs)',
+  'Para se atualizar com evidência, não com achismo.',
+`Pesquise e resuma a evidência científica atual sobre [TEMA: ex. treino até a falha para hipertrofia / creatina / alongamento antes do treino].
+Entregue: (1) o que os estudos mais recentes e revisões sistemáticas concluem; (2) tamanho do efeito e nível de evidência; (3) onde há divergência entre estudos; (4) aplicação prática na prescrição; (5) referências completas com link/DOI. Se não tiver certeza de alguma fonte, diga explicitamente em vez de inventar citação.`)
+]},
+{id:'negocios',group:'Trabalho e dinheiro',icon:'briefcase',title:'Negócios e Marketing',
+ short:'Vendas, anúncio, preço, plano e atendimento.',
+ intro:'Prompts para vender mais e organizar o negócio: oferta, anúncio, precificação, roteiro de atendimento e plano de ação. Troque os colchetes pelos dados reais do seu negócio — quanto mais concreto, melhor a resposta.',
+ items:[
+ P('Criar oferta e anúncio que vende','Prompt','Universal (todas as IAs)',
+  'Texto de anúncio completo, do gancho à chamada para ação.',
+`Aja como copywriter especialista em vendas. Crie um anúncio completo para [PRODUTO/SERVIÇO], preço [R$ X], para [PÚBLICO], canal [Instagram/WhatsApp/Google].
+Estrutura: gancho forte na primeira linha, dor do cliente, solução, benefícios (não só características), prova/credibilidade, oferta com urgência honesta e chamada para ação clara. Entregue 3 versões: curta, média e completa. Sem promessas falsas ou exageradas.`),
+ P('Plano de negócio / ideia validada','Prompt','Universal (todas as IAs)',
+  'Da ideia ao passo a passo, com números e riscos.',
+`Aja como consultor de negócios. Analise esta ideia: [DESCREVA A IDEIA, cidade, quanto pode investir].
+Entregue: (1) quem é o cliente e qual problema resolve; (2) concorrentes e como se diferenciar; (3) custos iniciais e mensais estimados; (4) preço sugerido e margem; (5) quanto precisa vender por mês para empatar; (6) riscos principais e como reduzir; (7) plano de ação dos primeiros 30/60/90 dias. Seja direto: se a ideia tiver problema grave, diga.`),
+ P('Precificar produto/serviço','Prompt','Universal (todas as IAs)',
+  'Preço com margem, sem chute.',
+`Me ajude a precificar [PRODUTO/SERVIÇO]. Custos: [materiais R$ X, tempo Y horas, outros custos]. Quero margem de [Z%]. Concorrentes cobram cerca de [R$ W].
+Calcule: custo total, preço mínimo para não ter prejuízo, preço ideal com a margem, e 3 faixas (básico / padrão / premium) com o que entra em cada uma. Mostre as contas passo a passo.`),
+ P('Roteiro de atendimento e vendas no WhatsApp','Prompt','Universal (todas as IAs)',
+  'Mensagens prontas para cada etapa da conversa.',
+`Crie um roteiro de atendimento no WhatsApp para vender [PRODUTO/SERVIÇO] a [PÚBLICO]. Mensagens curtas e humanas para cada etapa: (1) primeira resposta a quem pede preço; (2) apresentação do valor antes do preço; (3) resposta às objeções "tá caro", "vou pensar" e "depois eu volto"; (4) fechamento com chamada clara; (5) pós-venda e pedido de indicação. Tom: [amigável/profissional], sem parecer robô.`),
+ P('Ideias de renda extra realistas','Prompt','Universal (todas as IAs)',
+  'Filtradas pelo seu tempo, habilidade e investimento.',
+`Sugira ideias de renda extra realistas para o meu perfil: tenho [X horas livres por dia], sei fazer [HABILIDADES], posso investir até [R$ Y], moro em [CIDADE], prefiro [online/presencial].
+Para cada ideia: como funciona, investimento inicial, tempo até a primeira venda, ganho mensal realista (sem promessa milagrosa), dificuldade e primeiro passo concreto para começar esta semana. Ordene da mais viável para a menos viável.`)
+]},
+{id:'redes',group:'Trabalho e dinheiro',icon:'share',title:'Redes Sociais',
+ short:'Legendas, roteiros de reels, hashtags e calendário.',
+ intro:'Conteúdo que prende atenção: gancho nos 3 primeiros segundos, legenda que gera comentário e calendário para não ficar sem ideia. Adapte o tom à sua voz — a IA escreve o rascunho, você dá a personalidade.',
+ items:[
+ P('Legenda de post que gera engajamento','Prompt','Universal (todas as IAs)',
+  'Com gancho, história curta e pergunta no final.',
+`Escreva a legenda de um post de [Instagram/TikTok] sobre [TEMA/FOTO/VÍDEO], para [PÚBLICO], tom [motivacional/divertido/profissional].
+Estrutura: primeira linha com gancho forte (curiosidade ou polêmica saudável), 3–5 linhas de conteúdo/história, pergunta no final para gerar comentários, e 8–12 hashtags relevantes (misture grandes e de nicho). Entregue 3 opções de legenda.`),
+ P('Roteiro de reel/vídeo curto viralizável','Prompt','Universal (todas as IAs)',
+  'Gancho, desenvolvimento e fechamento em segundos.',
+`Crie um roteiro de vídeo curto de [30/60 segundos] sobre [TEMA] para [PÚBLICO].
+Formato: Segundo a segundo — o que aparece na tela, o que eu falo (frases exatas) e o texto que vai escrito no vídeo.
+Regras: gancho impossível de ignorar nos 3 primeiros segundos, uma ideia só por vídeo, ritmo rápido, fechamento com chamada para seguir/comentar/salvar. Sugira também a capa (texto de até 4 palavras) e a legenda.`),
+ P('Calendário de conteúdo de 30 dias','Prompt','Universal (todas as IAs)',
+  'Um mês de ideias organizadas por objetivo.',
+`Monte um calendário de conteúdo de 30 dias para [PERFIL/NICHO], objetivo principal [ganhar seguidores / vender / autoridade], postando [X vezes por semana] em [plataformas].
+Tabela: Dia | Formato (reel/foto/carrossel/story) | Tema | Gancho da primeira frase | Objetivo do post.
+Misture: conteúdo que ensina, que diverte, que mostra bastidores e que vende (sem vender todo dia).`),
+ P('Bio de perfil profissional','Prompt','Universal (todas as IAs)',
+  'Bio curta que diz quem você é e por que seguir.',
+`Escreva 5 opções de bio para meu perfil de [Instagram/TikTok]: sou [PROFISSÃO/QUEM SOU], ajudo [PÚBLICO] a [RESULTADO], diferencial: [DIFERENCIAL], cidade [CIDADE].
+Cada bio com no máximo 150 caracteres, em linhas curtas, com chamada para ação no final (ex.: "Chama no direct"). Tom profissional e humano, sem exageros.`)
+]},
+{id:'apps',group:'Código',icon:'phone',title:'Aplicativos e Sites',
+ short:'Pedir app/site completo para a IA programar.',
+ intro:'Para a IA programar bem, o pedido precisa de: o que o app faz, para quem, quais telas, quais dados guarda e como deve parecer. Estes prompts-mestres fazem a IA entregar o projeto inteiro, arquivo por arquivo, sem faltar pedaço.',
+ items:[
+ P('PROMPT MESTRE: criar aplicativo completo','Prompt','Universal (todas as IAs)',
+  'O pedido profissional para Muse, ChatGPT ou Gemini programarem seu app inteiro.',
+`Aja como engenheiro de software sênior e designer de produto. Crie um aplicativo completo chamado [NOME DO APP].
+
+O QUE O APP FAZ: [descreva em 3–5 frases]
+PARA QUEM: [público]
+PLATAFORMA: [celular Android/iOS / web / os dois]
+TECNOLOGIA: [ex.: HTML+CSS+JavaScript em um único arquivo / React / Flutter / Python]
+TELAS: [liste as telas: início, lista, detalhes, configurações...]
+FUNÇÕES OBRIGATÓRIAS: [liste tudo: cadastrar, buscar, salvar, compartilhar...]
+DADOS: [o que precisa guardar; precisa de login? banco de dados?]
+VISUAL: [cores, estilo, logo, menu lateral/inferior, modo escuro]
+
+REGRAS DE ENTREGA:
+1. Entregue o código COMPLETO e funcionando, arquivo por arquivo, sem trechos cortados e sem "complete o resto".
+2. Explique em português simples onde colar cada arquivo e como rodar/testar.
+3. Trate erros: campo vazio, sem internet, lista vazia — o app nunca pode travar nem mostrar tela branca.
+4. Visual profissional de aplicativo de celular: botões grandes para o dedo, textos legíveis, funciona em tela pequena e grande.
+5. No final, liste o que foi feito e sugira os próximos passos (publicar, ícone, loja).
+Se faltar alguma informação importante, pergunte antes de programar.`),
+ P('PROMPT MESTRE: criar site completo','Prompt','Universal (todas as IAs)',
+  'Site institucional, loja, portfólio ou página de vendas.',
+`Aja como desenvolvedor web e designer. Crie um site completo para [NEGÓCIO/PESSOA], objetivo [vender / captar clientes no WhatsApp / apresentar serviços].
+Seções: [início, sobre, serviços com preços, depoimentos, contato com botão de WhatsApp].
+Visual: cores [cores], estilo [moderno/clássico], logo [descreva ou anexe].
+Tecnologia: HTML, CSS e JavaScript em um único arquivo index.html, responsivo (perfeito no celular).
+Entregue o código completo, com textos reais escritos por você (nada de "lorem ipsum"), botão flutuante de WhatsApp, e instruções simples de como publicar o site de graça.`),
+ P('Adicionar função em app existente sem quebrar nada','Prompt','Universal (todas as IAs)',
+  'Para evoluir um código que já funciona.',
+`Este é o código atual do meu aplicativo (funcionando): [COLE O CÓDIGO]
+Quero adicionar esta função: [DESCREVA A FUNÇÃO NOVA].
+Regras: (1) não remova nem quebre nenhuma função existente; (2) mantenha o visual e o padrão do código atual; (3) entregue o código completo atualizado, não só o trecho novo; (4) explique em português simples o que mudou e como testar a função nova.`),
+ P('Transformar ideia em especificação técnica','Prompt','Universal (todas as IAs)',
+  'Antes de programar: a IA organiza sua ideia em documento profissional.',
+`Transforme minha ideia em uma especificação técnica completa de aplicativo: [DESCREVA A IDEIA DO SEU JEITO, sem se preocupar com termos técnicos].
+Entregue: (1) resumo do app em 3 frases; (2) lista de telas e o que cada uma faz; (3) lista de funções ordenadas por importância (essencial / importante / futuro); (4) dados que o app guarda; (5) tecnologia recomendada e por quê; (6) riscos e dificuldades; (7) o prompt pronto para mandar outra IA programar a primeira versão.`)
+]},
+{id:'linguagens',group:'Código',icon:'terminal',title:'Código Pronto por Linguagem',
+ short:'Snippets reais: HTML, JavaScript, Python, SQL, Git e mais.',
+ intro:'Código de verdade, pronto para copiar e usar: estruturas completas e os trechos mais pedidos do dia a dia. Cada bloco funciona sozinho — troque os nomes e valores pelos seus.',
+ items:[
+ P('HTML: página completa responsiva','Código','HTML / CSS',
+  'Estrutura profissional de página, perfeita no celular e no computador.',
+`<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha Página</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#0b1530;color:#eaf2ff}
+  header{padding:20px;text-align:center}
+  main{max-width:900px;margin:0 auto;padding:20px}
+  .card{background:#13204a;border-radius:16px;padding:20px;margin:14px 0}
+  button{background:#22d3ee;color:#04222e;border:0;border-radius:12px;
+         padding:14px 22px;font-weight:700;font-size:1rem;cursor:pointer}
+  @media (max-width:600px){ main{padding:12px} }
+</style>
+</head>
+<body>
+<header><h1>Minha Página</h1></header>
+<main>
+  <div class="card">
+    <h2>Bem-vindo</h2>
+    <p>Conteúdo aqui.</p>
+    <button onclick="this.textContent='Funcionou!'">Clique aqui</button>
+  </div>
+</main>
+</body>
+</html>`),
+ P('JavaScript: buscar dados de API e mostrar na tela','Código','JavaScript',
+  'O padrão fetch + async/await com tratamento de erro.',
+`async function buscarDados(url) {
+  try {
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error('Erro HTTP: ' + resposta.status);
+    const dados = await resposta.json();
+    return dados;
+  } catch (erro) {
+    console.error('Falha ao buscar:', erro);
+    return null;
+  }
+}
+
+// Uso:
+buscarDados('https://api.exemplo.com/dados').then(dados => {
+  if (!dados) { document.body.innerHTML += '<p>Sem conexão. Tente de novo.</p>'; return; }
+  console.log(dados);
+});`),
+ P('JavaScript: salvar dados no navegador (localStorage)','Código','JavaScript',
+  'Guardar favoritos, configurações e listas no aparelho do usuário.',
+`// Salvar
+function salvar(chave, valor) {
+  localStorage.setItem(chave, JSON.stringify(valor));
+}
+// Ler (com valor padrão se não existir)
+function ler(chave, padrao) {
+  try {
+    const v = localStorage.getItem(chave);
+    return v === null ? padrao : JSON.parse(v);
+  } catch (e) { return padrao; }
+}
+// Exemplo de uso:
+let favoritos = ler('favoritos', []);
+favoritos.push({ id: 1, nome: 'Item favorito' });
+salvar('favoritos', favoritos);`),
+ P('Python: script completo com menu no terminal','Código','Python',
+  'Base para automações, calculadoras e ferramentas pessoais.',
+`def menu():
+    print("\\n=== MEU PROGRAMA ===")
+    print("1 - Opção um")
+    print("2 - Opção dois")
+    print("0 - Sair")
+
+def main():
+    while True:
+        menu()
+        escolha = input("Escolha: ").strip()
+        if escolha == "1":
+            nome = input("Seu nome: ")
+            print(f"Olá, {nome}!")
+        elif escolha == "2":
+            numero = float(input("Digite um número: "))
+            print(f"O dobro é {numero * 2}")
+        elif escolha == "0":
+            print("Até logo!")
+            break
+        else:
+            print("Opção inválida, tente de novo.")
+
+if __name__ == "__main__":
+    main()`),
+ P('Python: baixar página/API e salvar em arquivo','Código','Python',
+  'Coleta de dados com requests e salvamento em JSON/CSV.',
+`import json
+import requests
+
+def baixar_json(url):
+    resposta = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0"})
+    resposta.raise_for_status()
+    return resposta.json()
+
+dados = baixar_json("https://api.exemplo.com/dados")
+with open("dados.json", "w", encoding="utf-8") as f:
+    json.dump(dados, f, ensure_ascii=False, indent=2)
+print("Salvo em dados.json:", len(dados), "registros")`),
+ P('SQL: consultas essenciais do dia a dia','Código','SQL',
+  'Criar tabela, inserir, buscar, atualizar e apagar — o CRUD completo.',
+`-- Criar tabela
+CREATE TABLE clientes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  telefone TEXT,
+  criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+);
+-- Inserir
+INSERT INTO clientes (nome, telefone) VALUES ('Maria Silva', '51999999999');
+-- Buscar todos, mais recentes primeiro
+SELECT * FROM clientes ORDER BY criado_em DESC;
+-- Buscar por nome (contém)
+SELECT * FROM clientes WHERE nome LIKE '%maria%';
+-- Atualizar
+UPDATE clientes SET telefone = '51888888888' WHERE id = 1;
+-- Apagar
+DELETE FROM clientes WHERE id = 1;
+-- Contar registros
+SELECT COUNT(*) AS total FROM clientes;`),
+ P('Git: comandos essenciais','Código','Git',
+  'Salvar versões do código e subir para o GitHub sem medo.',
+`git init                      # começa a versionar a pasta
+git status                    # o que mudou
+git add .                     # prepara todas as mudanças
+git commit -m "primeira versão"   # salva a versão
+git log --oneline             # histórico de versões
+git branch nova-funcao        # cria uma ramificação
+git checkout nova-funcao      # entra na ramificação
+git checkout main             # volta para a principal
+git merge nova-funcao         # junta a ramificação na principal
+git remote add origin URL_DO_REPOSITORIO
+git push -u origin main       # envia para o GitHub
+git pull                      # baixa as novidades do GitHub`),
+ P('Regex: validações mais pedidas','Código','Regex',
+  'E-mail, telefone brasileiro, CPF (formato), só números e senhas fortes.',
+`E-mail:            ^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$
+Telefone BR:       ^\\(?\\d{2}\\)?\\s?9?\\d{4}-?\\d{4}$
+CPF (formato):     ^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$
+Só números:        ^\\d+$
+Só letras e espaços: ^[A-Za-zÀ-ÿ ]+$
+Senha forte (8+, maiúscula, minúscula, número):
+                   ^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$
+Data dd/mm/aaaa:   ^\\d{2}/\\d{2}/\\d{4}$`),
+ P('Prompt em formato JSON (prompt como código)','Código','Universal (todas as IAs)',
+  'Estrutura de prompt reutilizável, ideal para automações e APIs de IA.',
+`{
+  "papel": "Você é um especialista em [ÁREA] com 15 anos de experiência.",
+  "objetivo": "[O QUE A IA DEVE ENTREGAR]",
+  "contexto": "[INFORMAÇÕES DE FUNDO IMPORTANTES]",
+  "entrada": "[DADOS QUE O USUÁRIO VAI FORNECER]",
+  "regras": [
+    "Responda em português brasileiro",
+    "Seja direto, sem enrolação",
+    "Se faltar informação, pergunte antes de responder",
+    "Nunca invente dados, números ou fontes"
+  ],
+  "formato_da_resposta": "[ex.: título, tópicos, tabela, conclusão]",
+  "criterios_de_qualidade": "[como saber se a resposta ficou boa]"
+}`),
+ P('System prompt: criar seu assistente personalizado','Código','Muse · ChatGPT · Gemini',
+  'Cole nas instruções personalizadas / GPT personalizado / Gem.',
+`Você é meu assistente pessoal. Regras permanentes:
+1. Responda sempre em português brasileiro, de forma direta e objetiva, sem enrolação.
+2. Quando eu pedir algo técnico, explique com rigor e cite fontes confiáveis.
+3. Nunca invente dados, números, preços ou citações. Se não souber, diga que não sabe e sugira como descobrir.
+4. Estruture respostas longas com títulos, listas e tabelas quando ajudar.
+5. Antes de tarefas grandes, confirme o plano em poucas linhas.
+6. Adapte o nível: sou [SUA PROFISSÃO/ÁREA], então pode usar termos técnicos da minha área.
+7. Termine respostas práticas com o próximo passo concreto.`)
+]},
+{id:'dados',group:'Código',icon:'database',title:'Dados, Planilhas e Automação',
+ short:'Excel, Google Sheets, fórmulas e tarefas automáticas.',
+ intro:'Fórmulas prontas de planilha e prompts para a IA montar planilhas, relatórios e automações que economizam horas toda semana.',
+ items:[
+ P('Fórmulas de Excel / Google Sheets essenciais','Código','Excel · Google Sheets',
+  'As fórmulas que resolvem 90% das planilhas do dia a dia.',
+`=SOMA(A1:A10)                          soma o intervalo
+=MÉDIA(A1:A10)                         média
+=SE(A1>=7;"Aprovado";"Reprovado")      condição
+=CONT.SE(B2:B100;"Pago")               conta quantos são "Pago"
+=SOMASE(B2:B100;"Pago";C2:C100)        soma valores onde é "Pago"
+=PROCV(A2;Tabela!A:D;3;FALSO)          busca valor em outra tabela
+=ÍNDICE(C2:C100;CORRESP(A2;B2:B100;0)) busca moderna (substitui PROCV)
+=HOJE()                                data de hoje
+=SEERRO(A1/B1;0)                       se der erro, mostra 0
+=ARRED(A1;2)                           arredonda para 2 casas`),
+ P('Pedir planilha completa para a IA montar','Prompt','Universal (todas as IAs)',
+  'A IA entrega estrutura, fórmulas e instruções de uso.',
+`Monte uma planilha de [controle financeiro / controle de alunos / estoque / vendas] para Google Sheets/Excel.
+Colunas que preciso: [liste]. Quero: fórmulas automáticas de [total, saldo, média], formatação condicional (vermelho para atrasado, verde para pago), lista suspensa nas colunas de status, e um resumo no topo com os números principais.
+Entregue: (1) a estrutura coluna por coluna; (2) cada fórmula pronta para copiar, dizendo em qual célula vai; (3) passo a passo simples de como usar no dia a dia.`),
+ P('Analisar dados e tirar conclusões','Prompt','Universal (todas as IAs)',
+  'Cole os dados (ou anexe a planilha) e receba análise de verdade.',
+`Analise os dados abaixo como um analista experiente:
+1. Resumo do que os dados mostram (3–5 conclusões principais).
+2. Padrões e tendências (o que está subindo, caindo, repetindo).
+3. Anomalias: valores estranhos que merecem atenção.
+4. Comparações importantes em tabela.
+5. Recomendações práticas: o que eu deveria fazer com base nisso.
+Não invente números: use só os dados fornecidos e mostre como calculou.
+Dados: [COLE A TABELA OU ANEXE O ARQUIVO]`),
+ P('Automatizar tarefa repetitiva','Prompt','Universal (todas as IAs)',
+  'Transforme tarefa manual em script ou passo a passo automático.',
+`Toda [semana/dia] eu faço esta tarefa manual: [DESCREVA PASSO A PASSO O QUE VOCÊ FAZ, em quais programas/sites].
+Quero automatizar. Entregue: (1) a forma mais simples de automatizar (script, planilha, ferramenta gratuita); (2) o código ou configuração completa, pronta para usar; (3) instruções simples de instalação e uso para quem não programa; (4) o que pode dar errado e como resolver.`)
+]},
+{id:'produtividade',group:'Vida real',icon:'zap',title:'Produtividade e Vida Real',
+ short:'Organização, decisões, dinheiro e dia a dia.',
+ intro:'Prompts para a vida real: organizar a semana, decidir com clareza, cuidar do dinheiro e resolver problemas práticos. A IA vira um segundo cérebro — você continua no comando.',
+ items:[
+ P('Organizar minha semana / meu dia','Prompt','Universal (todas as IAs)',
+  'Transforma a bagunça de tarefas em plano executável.',
+`Organize meu dia/semana. Minhas tarefas e compromissos: [LISTE TUDO, sem ordem]. Horários fixos: [trabalho, aulas...]. Energia: rendo mais de [manhã/noite].
+Entregue: (1) tarefas ordenadas por importância real (o que muda o jogo primeiro); (2) agenda em blocos de horário realista, com pausas; (3) o que posso adiar, delegar ou simplesmente não fazer; (4) a ÚNICA tarefa mais importante de cada dia.`),
+ P('Decidir entre opções (prós, contras e recomendação)','Prompt','Universal (todas as IAs)',
+  'Decisão difícil com análise fria, sem emoção.',
+`Preciso decidir entre: [OPÇÃO A] e [OPÇÃO B] (e talvez [OPÇÃO C]). Contexto: [sua situação, orçamento, prazo, o que importa para você].
+Analise: prós e contras de cada opção, custos reais (dinheiro, tempo, energia), riscos, o que acontece em 6 meses e em 2 anos em cada cenário, e qual opção você recomenda para o meu perfil — com o porquê. Se faltar informação decisiva, pergunte antes de recomendar.`),
+ P('Controle financeiro pessoal','Prompt','Universal (todas as IAs)',
+  'Organize gastos, corte vazamentos e monte reserva.',
+`Aja como educador financeiro. Minha renda mensal: R$ [X]. Meus gastos aproximados: [liste: aluguel, mercado, transporte, assinaturas...]. Dívidas: [liste ou "nenhuma"]. Objetivo: [juntar R$ Y / sair das dívidas / investir].
+Entregue: (1) diagnóstico honesto de onde o dinheiro está vazando; (2) orçamento mensal sugerido por categoria; (3) plano mês a mês até o objetivo, com valores; (4) 5 cortes que não pioram minha vida; (5) como montar a reserva de emergência. Sem promessa de enriquecimento rápido.`),
+ P('Resolver problema prático passo a passo','Prompt','Universal (todas as IAs)',
+  'Celular, carro, casa, documento: diagnóstico guiado.',
+`Tenho este problema: [DESCREVA O PROBLEMA, aparelho/situação, o que já tentou].
+Me guie como um técnico experiente: (1) causas mais prováveis, da mais comum para a mais rara; (2) testes simples que eu mesmo posso fazer, em ordem, dizendo o que cada resultado significa; (3) solução para cada causa; (4) sinais de que preciso de profissional e quanto custa em média esse serviço no Brasil. Um passo de cada vez, linguagem simples.`),
+ P('Preparar conversa/entrevista importante','Prompt','Universal (todas as IAs)',
+  'Entrevista de emprego, negociação, reunião difícil.',
+`Me prepare para [entrevista de emprego / negociação / reunião] sobre [ASSUNTO]. Meu contexto: [quem sou, o que quero, quem é a outra parte].
+Entregue: (1) as perguntas mais prováveis e como responder bem cada uma; (2) meu discurso de abertura em 30 segundos; (3) o que NÃO dizer; (4) como responder se pedirem [salário/desconto/algo difícil]; (5) perguntas inteligentes para eu fazer no final. Depois, treine comigo simulando a conversa.`)
+]},
+{id:'poria',group:'Vida real',icon:'bot',title:'Guia por IA — Muse, ChatGPT, Gemini e Outras',
+ short:'O formato ideal e o truque de cada IA.',
+ intro:'Cada IA tem um jeito que funciona melhor. Aqui está o formato ideal de prompt para cada uma e os recursos que travam rosto, geram código e criam mídia com mais qualidade.',
+ items:[
+ P('Muse — formato com tags XML','Guia + Prompt','Muse',
+  'O Muse entende estrutura com tags melhor que qualquer outra IA.',
+`O Muse rende mais com o pedido organizado em blocos com tags. Modelo:
+
+<papel>Você é um especialista em [área].</papel>
+<contexto>[tudo que ele precisa saber da situação]</contexto>
+<tarefa>[o que fazer, passo a passo]</tarefa>
+<regras>
+- Responda em português
+- Não invente dados nem fontes
+- [suas regras]
+</regras>
+<formato>[como entregar: tópicos, tabela, código completo...]</formato>
+
+Truques: peça "pense passo a passo antes de responder" em problemas difíceis; anexe documentos/fotos e peça análise; para código longo, peça arquivo por arquivo.`),
+ P('ChatGPT — papel + estrutura + exemplos','Guia + Prompt','ChatGPT',
+  'O ChatGPT melhora muito com exemplo do resultado desejado.',
+`Estrutura que funciona no ChatGPT:
+1. Papel: "Aja como [profissional] com [experiência]."
+2. Tarefa clara com objetivo e público.
+3. Exemplo: "Quero algo neste estilo: [cole um exemplo bom]."
+4. Formato e tamanho exatos.
+5. Regras do que evitar.
+
+Truques: use "Instruções personalizadas" para ele sempre responder do seu jeito; para imagem com sua foto, envie a foto e peça EDIÇÃO dela com a Trava de Rosto deste app; peça "me faça perguntas antes de começar" em tarefas complexas.`),
+ P('Gemini — contexto rico e multimodal','Guia + Prompt','Gemini',
+  'O Gemini é forte com foto, vídeo, documento e pesquisa.',
+`Estrutura que funciona no Gemini:
+Contexto: [situação completa]
+Tarefa: [o que fazer]
+Formato: [como entregar]
+Tom: [como falar]
+
+Truques: envie foto/vídeo e peça análise detalhada; para editar sua foto mantendo o rosto, cole a Trava de Rosto junto com a foto; peça para pesquisar e citar fontes em temas atuais; crie "Gems" (assistentes salvos) com o system prompt deste app para tarefas repetidas.`),
+ P('Copilot, Grok, DeepSeek, Meta AI e Perplexity','Guia','Copilot · Grok · DeepSeek · Meta AI · Perplexity',
+  'Quando usar cada uma e o ajuste fino do prompt.',
+`• Copilot (Microsoft): forte em Office (Word, Excel, PowerPoint) e pesquisa com fontes. Peça a estrutura do documento/planilha e ele monta.
+• Grok: forte em assuntos do momento e tom direto. Bom para resumir notícias e tendências; confira fatos importantes em outra fonte.
+• DeepSeek: forte em código e matemática, custo baixo. Use os prompts de código deste app sem alteração.
+• Meta AI (WhatsApp/Instagram): rápido para o dia a dia, imagem e ideias curtas. Prompts curtos e diretos funcionam melhor.
+• Perplexity: pesquisa com fontes citadas. Ideal para "pesquise e me mostre as fontes" — confira os links antes de confiar.
+Regra geral: o prompt universal deste app funciona em todas; ajuste só o formato quando a IA tiver recurso próprio.`),
+ P('Geradores de imagem e vídeo — qual usar para quê','Guia','Midjourney · Flux · DALL·E · Runway · Kling · Veo',
+  'Mapa rápido para escolher a ferramenta certa.',
+`• Midjourney: qualidade artística altíssima; trava de rosto com --cref + --cw 100.
+• Flux / Stable Diffusion: controle total (InstantID, PuLID, ControlNet); melhor trava de identidade para quem usa ComfyUI.
+• DALL·E / GPT Image (ChatGPT): entende português e instruções complexas; ótimo para editar foto enviada com a Trava de Rosto.
+• Ideogram: melhor para texto dentro da imagem (logo, pôster, capa).
+• Leonardo: equilíbrio entre facilidade e controle, com referência de personagem.
+• Veo / Kling / Runway: vídeo; envie a foto como primeiro quadro + prompt de movimento + trava de rosto para a pessoa não mudar no vídeo.
+• Suno: música completa com letra; separe estilo (inglês) e letra (estrutura marcada).`)
+]}
+];
+/* ============ Estado e navegação ============ */
+var state={view:'inicio',favs:{},history:[]};
+var TOOLS=[
+ {id:'criador',icon:'wand',title:'Criador de Prompts',short:'Monte o prompt perfeito para cada IA, campo a campo.'},
+ {id:'codigo',icon:'code',title:'Engenheiro de Códigos',short:'Descreva a ideia e receba o prompt técnico + esqueleto do código.'},
+ {id:'debug',icon:'bug',title:'Corrigir Erros (Debug)',short:'Cole o código e o erro: sai o prompt de correção certeiro.'},
+ {id:'melhorar',icon:'refresh',title:'Melhorar Prompt',short:'Cole um prompt fraco e receba a versão profissional.'}
+];
+function catById(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return null;}
+function toolById(id){for(var i=0;i<TOOLS.length;i++)if(TOOLS[i].id===id)return TOOLS[i];return null;}
+function totalItems(){var n=0;CATS.forEach(function(c){n+=c.items.length;});return n;}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function itemKey(catId,idx){return catId+':'+idx;}
+function findItem(key){var p=key.split(':');var c=catById(p[0]);if(!c)return null;var it=c.items[+p[1]];return it?{cat:c,item:it,idx:+p[1]}:null;}
+
+function renderNav(){
+  var html='';
+  html+='<div class="navgroup">Começar</div>';
+  html+=navBtn('inicio','home','Início','');
+  var rosto=catById('rosto');
+  html+=navBtn('rosto','shield',rosto.title,rosto.items.length,true);
+  html+='<div class="navgroup">Ferramentas</div>';
+  TOOLS.forEach(function(t){html+=navBtn(t.id,t.icon,t.title,'');});
+  var lastGroup='';
+  CATS.forEach(function(c){
+    if(c.id==='rosto')return;
+    if(c.group!==lastGroup){html+='<div class="navgroup">'+esc(c.group)+'</div>';lastGroup=c.group;}
+    html+=navBtn(c.id,c.icon,c.title,c.items.length);
+  });
+  html+='<div class="navgroup">Você</div>';
+  html+=navBtn('favoritos','star','Favoritos e Histórico','');
+  html+=navBtn('atalho','download','Logo e Atalho no Celular','');
+  document.getElementById('nav').innerHTML=html;
+}
+function navBtn(id,ic,title,count,featured){
+  return '<button class="navbtn'+(state.view===id?' active':'')+(featured?' featured':'')+'" data-action="nav" data-view="'+id+'">'
+    +icon(ic)+'<span>'+esc(title)+'</span>'+(count!==''?'<span class="count">'+count+'</span>':'')+'</button>';
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('menubtn').setAttribute('aria-expanded','false');
+}
+function go(view){
+  state.view=view;renderNav();renderView();closeSidebar();
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('content').focus({preventScroll:true});
+}
+document.getElementById('menubtn').addEventListener('click',function(){
+  var sb=document.getElementById('sidebar');var open=sb.classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show',open);
+  this.setAttribute('aria-expanded',open?'true':'false');
+});
+document.getElementById('overlay').addEventListener('click',closeSidebar);
+
+/* ============ Cards de prompt/código ============ */
+function itemCard(cat,idx){
+  var it=cat.items[idx];var key=itemKey(cat.id,idx);var faved=!!state.favs[key];
+  return '<article class="item"><h3>'+esc(it.t)+'</h3>'
+   +'<div class="badges"><span class="badge tipo">'+esc(it.tipo)+'</span><span class="badge ia">'+esc(it.ia)+'</span>'
+   +'<span class="badge">'+esc(cat.title)+'</span></div>'
+   +'<p class="desc">'+esc(it.desc)+'</p>'
+   +'<pre class="code" id="pre-'+key.replace(':','-')+'">'+esc(it.body)+'</pre>'
+   +'<div class="actions">'
+   +'<button class="btn primary" data-action="copy-item" data-key="'+key+'">'+icon('copy')+'Copiar</button>'
+   +'<button class="btn'+(faved?' faved':'')+'" data-action="fav-item" data-key="'+key+'">'+icon('star')+(faved?'Favoritado':'Favoritar')+'</button>'
+   +'<button class="btn" data-action="expand-item" data-key="'+key+'">'+icon('eye')+'Ver inteiro</button>'
+   +'<button class="btn" data-action="dl-item" data-key="'+key+'">'+icon('download')+'Baixar .txt</button>'
+   +'</div></article>';
+}
+function viewHead(ic,kicker,title,intro){
+  return '<div class="viewhead"><span class="kicker">'+icon(ic)+esc(kicker)+'</span><h2>'+esc(title)+'</h2><p>'+esc(intro)+'</p></div>';
+}
+function footerNote(){
+  return '<p class="footer">Engenheiro de Prompts IA — copie o prompt, cole na IA da sua preferência (Muse, ChatGPT, Gemini e outras) e ajuste os trechos entre [colchetes].<br>Favoritos e histórico ficam guardados enquanto o app estiver aberto.</p>';
+}
+
+/* ============ Telas ============ */
+function homeView(){
+  var html='<section class="hero"><div class="hrow">'
+   +'<img class="logo" src="icon-192.png" alt="Logo do Engenheiro de Prompts IA" width="64" height="64">'
+   +'<h1>Engenheiro de Prompts IA</h1></div>'
+   +'<p>Seu criador e engenheiro de prompts e códigos para <b>Muse, ChatGPT, Gemini, Copilot, Grok, Midjourney, Suno</b> e outras IAs. Toque em um assunto no menu da esquerda — ou nos cartões abaixo — e receba na hora a explicação, os prompts e os códigos prontos para copiar.</p>'
+   +'<div class="stats"><div class="stat"><b>'+totalItems()+'</b><span>prompts e códigos</span></div>'
+   +'<div class="stat"><b>'+CATS.length+'</b><span>assuntos</span></div>'
+   +'<div class="stat"><b>4</b><span>ferramentas criadoras</span></div>'
+   +'<div class="stat"><b>'+IAS.length+'</b><span>IAs atendidas</span></div></div>'
+   +'<div class="quickrow">'
+   +'<button class="chipbtn gold" data-action="nav" data-view="rosto">Trava de rosto: não trocar a pessoa da foto</button>'
+   +'<button class="chipbtn" data-action="nav" data-view="criador">Criar um prompt</button>'
+   +'<button class="chipbtn" data-action="nav" data-view="codigo">Criar código/app</button>'
+   +'<button class="chipbtn" data-action="nav" data-view="atalho">Logo e atalho no celular</button>'
+   +'</div></section>';
+  html+='<div class="viewhead" style="margin-top:26px"><span class="kicker">'+icon('wand')+'Ferramentas</span><h2>Crie do seu jeito</h2>'
+   +'<p>Preencha os campos e o app monta o prompt profissional para você, já no formato ideal da IA escolhida.</p></div><div class="grid">';
+  TOOLS.forEach(function(t){
+    html+='<button class="catcard" data-action="nav" data-view="'+t.id+'"><span class="ic">'+icon(t.icon)+'</span><b>'+esc(t.title)+'</b><span>'+esc(t.short)+'</span><span class="n">Abrir ferramenta</span></button>';
+  });
+  html+='</div>';
+  html+='<div class="viewhead" style="margin-top:30px"><span class="kicker">'+icon('book')+'Biblioteca ampla</span><h2>Assuntos da biblioteca</h2>'
+   +'<p>São 87 prompts e códigos prontos nos assuntos que mais aparecem na vida real — e as ferramentas acima geram prompts novos, sob medida, além dos prontos. Use a busca no topo para achar qualquer coisa em segundos.</p></div><div class="grid">';
+  CATS.forEach(function(c){
+    html+='<button class="catcard" data-action="nav" data-view="'+c.id+'"><span class="ic">'+icon(c.icon)+'</span><b>'+esc(c.title)+'</b><span>'+esc(c.short)+'</span><span class="n">'+c.items.length+' prompts e códigos</span></button>';
+  });
+  html+='</div>'+footerNote();
+  return html;
+}
+function categoryView(cat){
+  var html=viewHead(cat.icon,cat.group,cat.title,cat.intro);
+  if(cat.alert)html+='<div class="alert gold">'+cat.alert+'</div>';
+  if(cat.tool==='facelock')html+=facelockTool();
+  cat.items.forEach(function(it,idx){html+=itemCard(cat,idx);});
+  return html+footerNote();
+}
+function searchView(q){
+  var nq=norm(q);var hits=[];
+  CATS.forEach(function(c){c.items.forEach(function(it,idx){
+    if(norm(it.t+' '+it.desc+' '+it.tipo+' '+it.ia+' '+c.title+' '+it.body).indexOf(nq)>-1)hits.push({cat:c,idx:idx});
+  });});
+  var html=viewHead('search','Busca','Resultados para "'+q+'"',hits.length?hits.length+' itens encontrados na biblioteca.':'Nada encontrado. Tente outra palavra: rosto, treino, Python, música, anúncio…');
+  hits.forEach(function(h){html+=itemCard(h.cat,h.idx);});
+  return html+footerNote();
+}
+function favoritesView(){
+  var keys=Object.keys(state.favs);
+  var html=viewHead('star','Você','Favoritos e Histórico','Seus prompts favoritados e tudo o que você gerou nas ferramentas enquanto o app está aberto. Copie de novo quando quiser.');
+  if(!keys.length&&!state.history.length){
+    html+='<div class="empty"><b>Nada por aqui ainda.</b><br>Toque em "Favoritar" em qualquer prompt da biblioteca, ou gere algo nas ferramentas (Criador, Códigos, Debug, Melhorar), que aparece aqui.</div>';
+  }
+  if(keys.length){
+    html+='<div class="viewhead" style="margin-top:22px"><h2 style="font-size:1.3rem">Favoritos ('+keys.length+')</h2></div>';
+    keys.forEach(function(k){var f=findItem(k);if(f)html+=itemCard(f.cat,f.idx);});
+  }
+  if(state.history.length){
+    html+='<div class="viewhead" style="margin-top:26px"><h2 style="font-size:1.3rem">Gerados nesta sessão ('+state.history.length+')</h2></div>';
+    state.history.slice().reverse().forEach(function(h,i){
+      var realIdx=state.history.length-1-i;
+      html+='<article class="item"><h3>'+esc(h.title)+'</h3><div class="badges"><span class="badge tipo">Gerado</span><span class="badge">'+esc(h.when)+'</span></div>'
+       +'<pre class="code">'+esc(h.text)+'</pre><div class="actions">'
+       +'<button class="btn primary" data-action="copy-history" data-idx="'+realIdx+'">'+icon('copy')+'Copiar</button>'
+       +'<button class="btn" data-action="dl-history" data-idx="'+realIdx+'">'+icon('download')+'Baixar .txt</button>'
+       +'</div></article>';
+    });
+  }
+  return html+footerNote();
+}
+function atalhoView(){
+  return viewHead('download','Você','Logo e Atalho no Celular',
+   'A logo oficial do Engenheiro de Prompts IA — cérebro de circuitos com o símbolo de prompt — é a mesma dentro do aplicativo e fora dele, quadrada (1:1), sem esticar nem achatar, e com a margem interna dos ícones normais de celular: a arte ocupa o centro do quadrado, sem preencher de ponta a ponta, para o ícone ficar do mesmo tamanho visual dos outros aplicativos.')
+  +'<div class="tool"><h3>Logo oficial do aplicativo</h3><p class="sub">Exibida no tamanho normal de ícone de aplicativo, já com a margem ao redor da arte. Esta é a logo usada no ícone do aplicativo instalado. Você também pode baixar a imagem, se quiser guardar.</p>'
+  +'<div class="logoshow"><img src="icon-512.png" alt="Logo oficial do Engenheiro de Prompts IA" width="72" height="72">'
+  +'<div class="sizes">'
+  +'<figure><img src="icon-192.png" alt="" width="48" height="48"><figcaption>48px</figcaption></figure>'
+  +'<figure><img src="icon-192.png" alt="" width="36" height="36"><figcaption>36px</figcaption></figure>'
+  +'<figure><img src="icon-96.png" alt="" width="24" height="24"><figcaption>24px</figcaption></figure>'
+  +'</div></div>'
+  +'<div class="actions"><a class="btn goldbtn" href="icon-1024.png" download="logo-engenheiro-de-prompts-ia-tamanho-normal.png" style="text-decoration:none">'+icon('download')+'Baixar a logo no tamanho normal (PNG 1024×1024)</a></div></div>'
+  +'<div class="tool"><h3>Como instalar o aplicativo no celular</h3>'
+  +'<p class="sub">Esta é a versão instalável do aplicativo: depois de instalar, ele abre em janela própria, sem a barra do Chrome, com esta logo no tamanho normal de ícone de celular.</p>'
+  +'<ol class="steps">'
+  +'<li>Abra o endereço deste aplicativo no <b>Google Chrome</b> do celular.</li>'
+  +'<li>Toque no botão <b>Instalar aplicativo</b> que aparece na tela — ou no menu <b>⋮</b> do Chrome e em <b>Instalar aplicativo</b> / <b>Adicionar à tela inicial</b>.</li>'
+  +'<li>Confirme em <b>Instalar</b>. O ícone com a logo oficial aparece na tela inicial e na gaveta de aplicativos.</li>'
+  +'<li>A logo já é quadrada (1:1), com a margem interna certa para ficar do mesmo tamanho visual dos ícones normais do celular, sem modificar largura nem altura.</li>'
+  +'<li>Abra pelo ícone: o aplicativo abre na própria tela, como um aplicativo comum.</li></ol>'
+  +'<div class="alert gold"><b>Pronto:</b> instalado assim, o aplicativo abre sem a barra do Chrome e funciona até sem internet depois da primeira abertura.</div>'
+  +'<p class="sub">O pacote de instalação traz o manifesto completo (ícones 192×192, 512×512, maskable e Apple touch icon, todos quadrados a partir desta mesma logo). No iPhone, use Compartilhar → Adicionar à Tela de Início.</p></div>'
+  +footerNote();
+}
+function renderView(){
+  var c=document.getElementById('content');var v=state.view;
+  if(v==='inicio')c.innerHTML=homeView();
+  else if(v==='favoritos')c.innerHTML=favoritesView();
+  else if(v==='atalho')c.innerHTML=atalhoView();
+  else if(toolById(v))c.innerHTML=toolView(v);
+  else{var cat=catById(v);c.innerHTML=cat?categoryView(cat):homeView();}
+}
+/* ============ Ferramentas criadoras ============ */
+function iaOptions(sel){return IAS.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join('');}
+function outputBlock(id,title){
+  return '<div class="output" id="'+id+'"><h4>'+esc(title)+'</h4><pre class="code open" id="'+id+'-pre"></pre>'
+   +'<div class="actions"><button class="btn primary" data-action="copy-output" data-target="'+id+'-pre">'+icon('copy')+'Copiar resultado</button>'
+   +'<button class="btn" data-action="dl-output" data-target="'+id+'-pre">'+icon('download')+'Baixar .txt</button></div></div>';
+}
+function showOutput(id,text,histTitle){
+  var box=document.getElementById(id);if(!box)return;
+  document.getElementById(id+'-pre').textContent=text;
+  box.classList.add('show');
+  state.history.push({title:histTitle,text:text,when:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  toast('Pronto! Prompt gerado e salvo no Histórico.');
+}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+
+function facelockTool(){
+  var keeps=['Cabelo','Barba / bigode','Óculos','Tatuagens e pintas','Expressão','Pose e corpo','Roupa atual'];
+  return '<div class="tool"><h3>Montar minha trava de rosto personalizada</h3>'
+  +'<p class="sub">Diga o que a IA pode mudar e o que ela é proibida de tocar. O app monta o prompt de trava sob medida para você colar junto com a foto.</p>'
+  +'<div class="fgrid">'
+  +'<div class="field"><label for="fl-mudar">O que a IA PODE mudar</label><select id="fl-mudar">'
+  +'<option>Só o fundo / cenário</option><option>Só a roupa</option><option>Fundo e roupa</option>'
+  +'<option>Cenário novo com a mesma pessoa (nova foto dela)</option><option>Estilo da imagem (desenho, pintura, anime)</option>'
+  +'<option>Animar em vídeo</option><option>Só melhorar a qualidade da foto</option></select></div>'
+  +'<div class="field"><label for="fl-idioma">Idioma do prompt</label><select id="fl-idioma">'
+  +'<option>Português + Inglês (recomendado)</option><option>Só português</option><option>Só inglês</option></select></div>'
+  +'<div class="field full"><label for="fl-detalhe">Detalhe da mudança</label>'
+  +'<input id="fl-detalhe" placeholder="Ex.: fundo de estádio lotado à noite, roupa terno preto">'
+  +'<span class="hint">Descreva exatamente o que você quer que mude. Todo o resto fica proibido de mudar.</span></div>'
+  +'<div class="field full"><label>Manter sem nenhuma alteração (toque para ligar/desligar)</label><div class="togglechips" id="fl-keeps">'
+  +keeps.map(function(k){return '<button type="button" class="tchip on" data-action="chip" data-value="'+esc(k)+'">'+esc(k)+'</button>';}).join('')
+  +'</div><span class="hint">O rosto está sempre travado, independente destas opções.</span></div>'
+  +'</div><div class="actions"><button class="btn goldbtn" data-action="gen-facelock">'+icon('shield')+'Gerar minha trava de rosto</button></div>'
+  +outputBlock('fl-out','Sua trava de rosto — cole junto com a foto na IA')+'</div>';
+}
+function genFacelock(){
+  var mudar=val('fl-mudar'),detalhe=val('fl-detalhe')||'[descreva a mudança desejada]',idioma=val('fl-idioma');
+  var keeps=[];document.querySelectorAll('#fl-keeps .tchip.on').forEach(function(c){keeps.push(c.getAttribute('data-value'));});
+  var pt='REGRA ABSOLUTA DE IDENTIDADE — NÃO TROQUE O ROSTO.\n\n'
+   +'A pessoa da foto enviada é uma pessoa real e específica. O rosto dela está TRAVADO: preserve exatamente o formato do rosto, olhos (formato, cor e distância), sobrancelhas, nariz, boca, sorriso, tom e textura da pele, pintas, marcas, idade aparente e proporções da cabeça.'
+   +(keeps.length?'\nMantenha também sem nenhuma alteração: '+keeps.join(', ').toLowerCase()+'.':'')
+   +'\n\nÉ PROIBIDO: gerar um rosto parecido ou de outra pessoa, embelezar, afinar, rejuvenescer, envelhecer, mudar etnia ou gênero, apagar marcas da pele, ou alterar qualquer traço de identidade.'
+   +'\n\nO QUE VOCÊ PODE MUDAR (somente isto): '+mudar.toLowerCase()+' — '+detalhe+'.'
+   +'\n\nSe houver conflito entre a mudança pedida e a preservação do rosto, a preservação do rosto VENCE sempre. Antes de entregar, compare com a foto original: se não for reconhecível como a MESMA pessoa, refaça.';
+  var en='STRICT IDENTITY LOCK — DO NOT CHANGE THE FACE.\n\n'
+   +'The person in the reference photo is a real, specific individual. Their face is LOCKED: preserve the exact face shape, eyes (shape, color, spacing), eyebrows, nose, lips, smile, skin tone and texture, moles, marks, apparent age and head proportions.'
+   +(keeps.length?'\nAlso keep completely unchanged: '+keeps.join(', ').toLowerCase()+'.':'')
+   +'\n\nFORBIDDEN: generating a similar-looking stranger, beautifying, slimming, rejuvenating, aging, changing ethnicity or gender, erasing skin marks, or altering any identity trait. No face swap, no morphing, no plastic skin.'
+   +'\n\nONLY change this: '+detalhe+'.'
+   +'\n\nIdentity preservation overrides style and creativity. The result must be instantly recognizable as the exact same person from the reference photo.';
+  var text=idioma.indexOf('Só português')===0?pt:(idioma.indexOf('Só inglês')===0?en:pt+'\n\n————————————\nVERSÃO EM INGLÊS (mais forte em geradores de imagem/vídeo):\n\n'+en);
+  showOutput('fl-out',text,'Trava de rosto personalizada');
+}
+
+function toolView(id){
+  if(id==='criador')return viewHead('wand','Ferramenta','Criador de Prompts',
+    'Preencha os campos e receba o prompt profissional pronto, já adaptado ao formato que funciona melhor na IA escolhida — Muse, ChatGPT, Gemini e outras.')
+   +'<div class="tool"><div class="fgrid">'
+   +'<div class="field"><label for="cr-ia">IA de destino</label><select id="cr-ia">'+iaOptions('Universal (todas as IAs)')+'</select></div>'
+   +'<div class="field"><label for="cr-tipo">Tipo de tarefa</label><select id="cr-tipo"><option>Texto / escrita</option><option>Imagem</option><option>Vídeo</option><option>Música</option><option>Código / aplicativo</option><option>Estudo / explicação</option><option>Treino / saúde</option><option>Negócios / marketing</option><option>Redes sociais</option><option>Análise de dados</option><option>Outro</option></select></div>'
+   +'<div class="field full"><label for="cr-objetivo">Objetivo — o que você quer no final?</label><input id="cr-objetivo" placeholder="Ex.: um plano de treino de 4 dias para hipertrofia"></div>'
+   +'<div class="field full"><label for="cr-detalhe">Detalhes e contexto</label><textarea id="cr-detalhe" placeholder="Tudo que a IA precisa saber: sua situação, dados, limites, exemplos do que você gosta..."></textarea></div>'
+   +'<div class="field"><label for="cr-publico">Para quem é / seu nível</label><input id="cr-publico" placeholder="Ex.: iniciante, clientes do bairro, alunos..."></div>'
+   +'<div class="field"><label for="cr-tom">Tom da resposta</label><select id="cr-tom"><option>Direto e objetivo</option><option>Profissional</option><option>Acolhedor e motivador</option><option>Divertido</option><option>Técnico e detalhado</option><option>Simples, como para iniciante</option></select></div>'
+   +'<div class="field"><label for="cr-nivel">Nível de detalhe</label><select id="cr-nivel"><option>Completo e detalhado</option><option>Médio, sem enrolação</option><option>Curto e direto ao ponto</option></select></div>'
+   +'<div class="field"><label for="cr-formato">Formato da resposta</label><select id="cr-formato"><option>Títulos e tópicos</option><option>Tabela</option><option>Passo a passo numerado</option><option>Texto corrido</option><option>Código completo</option><option>Lista de opções para eu escolher</option></select></div>'
+   +'<div class="field full"><label for="cr-regras">Regras extras (opcional)</label><input id="cr-regras" placeholder="Ex.: sem usar termos em inglês; citar fontes; máximo de 500 palavras"></div>'
+   +'</div><div class="actions"><button class="btn primary" data-action="gen-criador">'+icon('wand')+'Gerar prompt profissional</button></div>'
+   +outputBlock('cr-out','Seu prompt pronto — copie e cole na IA')+'</div>'+footerNote();
+  if(id==='codigo')return viewHead('code','Ferramenta','Engenheiro de Códigos',
+    'Descreva sua ideia de programa, site ou aplicativo. Você recebe o prompt técnico completo para a IA programar — e um esqueleto de código inicial na tecnologia escolhida.')
+   +'<div class="tool"><div class="fgrid">'
+   +'<div class="field full"><label for="cd-ideia">Sua ideia — o que o programa/app faz?</label><textarea id="cd-ideia" placeholder="Ex.: aplicativo de rádio com estações de rock, busca, favoritos e timer para desligar"></textarea></div>'
+   +'<div class="field"><label for="cd-tipo">Tipo de projeto</label><select id="cd-tipo"><option>Aplicativo de celular</option><option>Site</option><option>Programa de computador</option><option>Automação / script</option><option>Jogo</option><option>Bot (WhatsApp/Telegram)</option><option>Planilha inteligente</option></select></div>'
+   +'<div class="field"><label for="cd-stack">Tecnologia</label><select id="cd-stack"><option>HTML + CSS + JavaScript (arquivo único)</option><option>React / Next.js</option><option>Flutter (Android + iOS)</option><option>Python</option><option>Node.js</option><option>A IA escolhe a melhor</option></select></div>'
+   +'<div class="field full"><label for="cd-funcoes">Funções obrigatórias</label><textarea id="cd-funcoes" placeholder="Liste tudo: cadastrar, buscar, salvar favoritos, compartilhar, modo escuro..."></textarea></div>'
+   +'<div class="field"><label for="cd-visual">Visual</label><input id="cd-visual" placeholder="Ex.: azul e dourado, menu na esquerda, logo própria"></div>'
+   +'<div class="field"><label for="cd-dados">Dados e login</label><select id="cd-dados"><option>Guarda dados no aparelho, sem login</option><option>Precisa de login e banco de dados</option><option>Não guarda dados</option><option>A IA decide</option></select></div>'
+   +'</div><div class="actions"><button class="btn primary" data-action="gen-codigo">'+icon('code')+'Gerar prompt técnico + esqueleto</button></div>'
+   +outputBlock('cd-out','Prompt técnico + esqueleto de código')+'</div>'+footerNote();
+  if(id==='debug')return viewHead('bug','Ferramenta','Corrigir Erros (Debug)',
+    'Cole o código com problema e a mensagem de erro. Sai o prompt que faz a IA achar a causa raiz e entregar a correção completa, sem quebrar o resto.')
+   +'<div class="tool"><div class="fgrid">'
+   +'<div class="field"><label for="db-lang">Linguagem / tecnologia</label><input id="db-lang" placeholder="Ex.: JavaScript, Python, HTML..."></div>'
+   +'<div class="field"><label for="db-esperado">O que deveria acontecer?</label><input id="db-esperado" placeholder="Ex.: ao clicar, deveria tocar a estação"></div>'
+   +'<div class="field full"><label for="db-codigo">Código com problema</label><textarea id="db-codigo" class="mono" placeholder="Cole o código aqui"></textarea></div>'
+   +'<div class="field full"><label for="db-erro">Mensagem de erro / o que acontece de errado</label><textarea id="db-erro" class="mono" placeholder="Cole o erro exatamente como aparece"></textarea></div>'
+   +'</div><div class="actions"><button class="btn primary" data-action="gen-debug">'+icon('bug')+'Gerar prompt de correção</button></div>'
+   +outputBlock('db-out','Prompt de correção pronto')+'</div>'+footerNote();
+  if(id==='melhorar')return viewHead('refresh','Ferramenta','Melhorar Prompt',
+    'Cole um prompt fraco ou confuso. O app o reorganiza na estrutura profissional (papel, contexto, tarefa, regras e formato) em duas versões: completa e curta.')
+   +'<div class="tool"><div class="fgrid">'
+   +'<div class="field full"><label for="mh-original">Seu prompt atual</label><textarea id="mh-original" placeholder="Ex.: faz um treino pra mim"></textarea></div>'
+   +'<div class="field"><label for="mh-objetivo">O que você realmente quer?</label><input id="mh-objetivo" placeholder="Ex.: treino de hipertrofia 4x por semana em casa"></div>'
+   +'<div class="field"><label for="mh-ia">IA de destino</label><select id="mh-ia">'+iaOptions('Universal (todas as IAs)')+'</select></div>'
+   +'</div><div class="actions"><button class="btn primary" data-action="gen-melhorar">'+icon('refresh')+'Melhorar meu prompt</button></div>'
+   +outputBlock('mh-out','Seu prompt profissional (versão completa + curta)')+'</div>'+footerNote();
+  return homeView();
+}
+
+function genCriador(){
+  var ia=val('cr-ia'),tipo=val('cr-tipo'),obj=val('cr-objetivo')||'[descreva seu objetivo]',
+      det=val('cr-detalhe'),pub=val('cr-publico'),tom=val('cr-tom'),nivel=val('cr-nivel'),
+      fmt=val('cr-formato'),regras=val('cr-regras');
+  var papel={'Texto / escrita':'redator profissional','Imagem':'diretor de arte e especialista em prompts de imagem',
+   'Vídeo':'diretor de vídeo e especialista em prompts de vídeo com IA','Música':'compositor e produtor musical',
+   'Código / aplicativo':'engenheiro de software sênior','Estudo / explicação':'professor excelente e paciente',
+   'Treino / saúde':'profissional de Educação Física especialista, com base científica',
+   'Negócios / marketing':'consultor de negócios e copywriter','Redes sociais':'estrategista de conteúdo para redes sociais',
+   'Análise de dados':'analista de dados experiente','Outro':'especialista na área'}[tipo]||'especialista na área';
+  var regrasBase=['Responda em português brasileiro','Seja direto: nada de enrolação nem repetir a pergunta',
+   'Nunca invente dados, números, preços ou fontes; se não souber, diga claramente',
+   'Se faltar informação importante, pergunte antes de responder'];
+  if(regras)regrasBase.push(regras);
+  var text;
+  if(ia==='Muse'){
+    text='<papel>Você é um '+papel+'.</papel>\n\n<objetivo>\n'+obj+'\n</objetivo>\n'
+     +(det?'\n<contexto>\n'+det+'\n</contexto>\n':'')+(pub?'\n<publico>'+pub+'</publico>\n':'')
+     +'\n<tarefa>\nEntregue o objetivo acima de forma '+nivel.toLowerCase()+', com tom '+tom.toLowerCase()+'.\nPense passo a passo antes de responder e revise o resultado antes de entregar.\n</tarefa>\n'
+     +'\n<regras>\n'+regrasBase.map(function(r){return '- '+r;}).join('\n')+'\n</regras>\n'
+     +'\n<formato>\n'+fmt+'\n</formato>';
+  }else if(ia==='Midjourney'){
+    text=obj+(det?', '+det:'')+', highly detailed, professional quality --ar 4:5 --v 6.1 --style raw\n\n'
+     +'Dicas: descreva a cena em inglês para melhor resultado; --ar muda a proporção (16:9 tela, 9:16 stories); para travar o rosto de uma foto, adicione --cref [URL_DA_FOTO] --cw 100 (ver menu Trava de Rosto).';
+  }else if(ia==='Suno (música)'){
+    text='CAMPO DE ESTILO (Style of Music):\n'+obj+(det?', '+det:'')+', professional production\n\n'
+     +'CAMPO DE LETRA (use a estrutura):\n[Intro]\n[Verse 1]\n[Pre-Chorus]\n[Chorus]\n[Verse 2]\n[Chorus]\n[Bridge]\n[Final Chorus]\n[Outro]\n\n'
+     +'Peça a letra completa ao Muse/ChatGPT/Gemini com o prompt "Pedir letra completa" do menu Música e Áudio.';
+  }else{
+    text='Aja como um '+papel+'.\n\nOBJETIVO\n'+obj+'\n'
+     +(det?'\nCONTEXTO\n'+det+'\n':'')+(pub?'\nPÚBLICO / MEU NÍVEL\n'+pub+'\n':'')
+     +'\nTAREFA\nEntregue o objetivo acima de forma '+nivel.toLowerCase()+', com tom '+tom.toLowerCase()+'. '
+     +'Organize o raciocínio passo a passo e revise o resultado antes de entregar.\n'
+     +'\nREGRAS\n'+regrasBase.map(function(r){return '- '+r;}).join('\n')+'\n'
+     +'\nFORMATO DA RESPOSTA\n'+fmt+'\n'
+     +'\nCRITÉRIO DE QUALIDADE\nA resposta só está pronta se eu conseguir usar o resultado direto, sem precisar pedir ajustes básicos.';
+    if(ia!=='Universal (todas as IAs)')text+='\n\n(Otimizado para: '+ia+'.)';
+  }
+  showOutput('cr-out',text,'Prompt criado para '+ia);
+}
+function genCodigo(){
+  var ideia=val('cd-ideia')||'[descreva sua ideia]',tipo=val('cd-tipo'),stack=val('cd-stack'),
+      funcoes=val('cd-funcoes'),visual=val('cd-visual'),dados=val('cd-dados');
+  var prompt='Aja como engenheiro de software sênior e designer de produto. Crie um '+tipo.toLowerCase()+' completo e funcionando.\n\n'
+   +'IDEIA\n'+ideia+'\n\nTECNOLOGIA\n'+stack+'\n'
+   +(funcoes?'\nFUNÇÕES OBRIGATÓRIAS\n'+funcoes+'\n':'')
+   +(visual?'\nVISUAL\n'+visual+'\n':'')
+   +'\nDADOS\n'+dados+'.\n\n'
+   +'REGRAS DE ENTREGA\n'
+   +'1. Código COMPLETO, arquivo por arquivo, sem trechos cortados e sem "complete o resto".\n'
+   +'2. Explique em português simples onde colar cada arquivo e como rodar/testar.\n'
+   +'3. Trate erros: campo vazio, sem internet, lista vazia — nunca travar nem mostrar tela branca.\n'
+   +'4. Visual profissional: botões grandes para o dedo (mínimo 44px), textos legíveis, responsivo em celular e computador, modo claro e escuro.\n'
+   +'5. Menu de navegação claro, busca quando fizer sentido, e logo própria no tamanho normal de ícone de celular.\n'
+   +'6. No final: resumo do que foi feito, como publicar e próximos passos.\n'
+   +'Se faltar informação importante, pergunte antes de programar.';
+  var skel='';
+  if(stack.indexOf('HTML')===0){
+    skel='\n\n————————————\nESQUELETO INICIAL (HTML + CSS + JavaScript, arquivo único):\n\n'
+     +'<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
+     +'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Meu App</title>\n<style>\n'
+     +'*{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#0b1530;color:#eaf2ff}\n'
+     +'.layout{display:flex;min-height:100dvh} aside{width:260px;background:#071360;padding:18px}\n'
+     +'main{flex:1;padding:20px} button{min-height:44px;border-radius:12px;cursor:pointer}\n'
+     +'@media(max-width:800px){aside{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%)}}\n'
+     +'</style>\n</head>\n<body>\n<div class="layout">\n<aside><!-- menu esquerdo --></aside>\n'
+     +'<main><h1>Meu App</h1><div id="conteudo"></div></main>\n</div>\n'
+     +'<script>\n"use strict";\nvar estado={itens:[]};\nfunction render(){\n'
+     +'  document.getElementById("conteudo").innerHTML="Pronto para começar.";\n}\nrender();\n'
+     +'<\/script>\n</body>\n</html>';
+  }else if(stack==='Python'){
+    skel='\n\n————————————\nESQUELETO INICIAL (Python):\n\n'
+     +'def main():\n    print("Meu programa")\n    # TODO: implementar as funções pedidas\n\n'
+     +'if __name__ == "__main__":\n    main()';
+  }else if(stack.indexOf('React')===0){
+    skel='\n\n————————————\nESQUELETO INICIAL (React):\n\n'
+     +'import { useState } from "react";\n\nexport default function App() {\n'
+     +'  const [itens, setItens] = useState([]);\n  return (\n    <main>\n      <h1>Meu App</h1>\n'
+     +'      {/* telas e componentes aqui */}\n    </main>\n  );\n}';
+  }else if(stack.indexOf('Flutter')===0){
+    skel='\n\n————————————\nESQUELETO INICIAL (Flutter):\n\n'
+     +"import 'package:flutter/material.dart';\n\nvoid main() => runApp(const MeuApp());\n\n"
+     +'class MeuApp extends StatelessWidget {\n  const MeuApp({super.key});\n'
+     +'  @override\n  Widget build(BuildContext context) {\n'
+     +"    return const MaterialApp(home: Scaffold(body: Center(child: Text('Meu App'))));\n  }\n}";
+  }else{
+    skel='\n\n————————————\nPeça à IA para começar pela estrutura de pastas/arquivos e pela tela principal funcionando, depois adicionar função por função.';
+  }
+  showOutput('cd-out',prompt+skel,'Prompt técnico de código');
+}
+function genDebug(){
+  var lang=val('db-lang')||'[linguagem]',esp=val('db-esperado'),cod=val('db-codigo')||'[cole o código]',erro=val('db-erro')||'[cole o erro]';
+  var text='Aja como engenheiro de software sênior especialista em depuração. Corrija o problema abaixo.\n\n'
+   +'LINGUAGEM / TECNOLOGIA: '+lang+'\n'
+   +(esp?'COMPORTAMENTO ESPERADO: '+esp+'\n':'')
+   +'\nCÓDIGO COM PROBLEMA:\n'+cod+'\n\nERRO / O QUE ACONTECE:\n'+erro+'\n\n'
+   +'ENTREGUE NESTA ORDEM:\n'
+   +'1. Causa raiz: por que o erro acontece, em português simples.\n'
+   +'2. Correção mínima: a menor mudança que resolve, sem reescrever o que já funciona.\n'
+   +'3. Código completo corrigido, pronto para copiar e colar.\n'
+   +'4. O que mudou, linha a linha (só as linhas alteradas).\n'
+   +'5. Como testar e confirmar que resolveu, e como evitar esse erro no futuro.\n'
+   +'Regra: não quebre nenhuma função existente e não mude o visual/comportamento além da correção.';
+  showOutput('db-out',text,'Prompt de correção de erro');
+}
+function genMelhorar(){
+  var orig=val('mh-original')||'[seu prompt]',obj=val('mh-objetivo'),ia=val('mh-ia');
+  var completa='Aja como um especialista experiente na área do meu pedido.\n\n'
+   +'OBJETIVO\n'+(obj||orig)+'\n\n'
+   +'CONTEXTO\nMeu pedido original foi: "'+orig+'". Use isso como ponto de partida e complete com o que um profissional faria.\n\n'
+   +'TAREFA\nEntregue o objetivo de forma completa e detalhada, passo a passo, revisando o resultado antes de entregar.\n\n'
+   +'REGRAS\n- Responda em português brasileiro, direto e sem enrolação\n'
+   +'- Nunca invente dados, números ou fontes; se não souber, diga\n'
+   +'- Se faltar informação importante, pergunte antes de responder\n\n'
+   +'FORMATO\nTítulos e tópicos organizados, com o resultado principal logo no começo.\n\n'
+   +'CRITÉRIO DE QUALIDADE\nSó entregue quando o resultado estiver pronto para eu usar direto, sem ajustes básicos.';
+  var curta='Aja como especialista e entregue, em português e sem enrolação: '+(obj||orig)
+   +'. Seja completo, organize em tópicos, não invente dados e pergunte se faltar informação importante.';
+  var text='VERSÃO COMPLETA (recomendada'+(ia!=='Universal (todas as IAs)'?', otimizada para '+ia:'')+'):\n\n'+completa
+   +'\n\n————————————\nVERSÃO CURTA (para pedidos rápidos):\n\n'+curta;
+  showOutput('mh-out',text,'Prompt melhorado');
+}
+
+/* ============ Cliques e busca ============ */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-action]');if(!el)return;
+  var a=el.getAttribute('data-action');
+  if(a==='nav'){document.getElementById('search').value='';document.getElementById('clearsearch').style.display='none';go(el.getAttribute('data-view'));}
+  else if(a==='chip'){el.classList.toggle('on');}
+  else if(a==='copy-item'){var f=findItem(el.getAttribute('data-key'));if(f)copyText(f.item.body);}
+  else if(a==='fav-item'){var k=el.getAttribute('data-key');
+    if(state.favs[k]){delete state.favs[k];toast('Removido dos favoritos.');}
+    else{state.favs[k]=true;toast('Favoritado! Veja em Favoritos e Histórico.');}
+    renderView();}
+  else if(a==='expand-item'){var pre=document.getElementById('pre-'+el.getAttribute('data-key').replace(':','-'));
+    if(pre){pre.classList.toggle('open');el.innerHTML=icon('eye')+(pre.classList.contains('open')?'Recolher':'Ver inteiro');}}
+  else if(a==='dl-item'){var f2=findItem(el.getAttribute('data-key'));
+    if(f2)downloadText(f2.item.t.replace(/[^\wÀ-ÿ -]/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.txt',f2.item.t+'\n\n'+f2.item.body);}
+  else if(a==='copy-output'){var t=document.getElementById(el.getAttribute('data-target'));if(t)copyText(t.textContent);}
+  else if(a==='dl-output'){var t2=document.getElementById(el.getAttribute('data-target'));if(t2)downloadText('prompt-gerado.txt',t2.textContent);}
+  else if(a==='copy-history'){var h=state.history[+el.getAttribute('data-idx')];if(h)copyText(h.text);}
+  else if(a==='dl-history'){var h2=state.history[+el.getAttribute('data-idx')];if(h2)downloadText('prompt-gerado.txt',h2.title+'\n\n'+h2.text);}
+  else if(a==='gen-facelock')genFacelock();
+  else if(a==='gen-criador')genCriador();
+  else if(a==='gen-codigo')genCodigo();
+  else if(a==='gen-debug')genDebug();
+  else if(a==='gen-melhorar')genMelhorar();
+});
+var searchInput=document.getElementById('search');
+searchInput.addEventListener('input',function(){
+  var q=this.value.trim();
+  document.getElementById('clearsearch').style.display=q?'block':'none';
+  if(q.length>=2){state.view='busca';renderNav();document.getElementById('content').innerHTML=searchView(q);}
+  else if(state.view==='busca'){go('inicio');}
+});
+document.getElementById('clearsearch').addEventListener('click',function(){
+  searchInput.value='';this.style.display='none';go('inicio');
+});
+renderNav();renderView();
+
+</script>
+<style>
+#pwa-install{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;display:none;padding:15px 18px;border:0;border-radius:16px;background:#0b3fa8;color:#fff;font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+#pwa-install.show{display:block}
+</style>
+<button id="pwa-install" type="button">Instalar aplicativo</button>
+<script>
+(function(){
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+  var deferred=null, btn=document.getElementById('pwa-install');
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e;
+    if(!standalone) btn.classList.add('show');
+  });
+  btn.addEventListener('click',function(){
+    if(!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){ deferred=null; btn.classList.remove('show'); });
+  });
+  window.addEventListener('appinstalled',function(){ btn.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>
